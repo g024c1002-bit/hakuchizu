@@ -11,6 +11,18 @@
 
 * { box-sizing: border-box; }
 
+html,
+body {
+  overflow-x: hidden;
+}
+
+input,
+select,
+textarea {
+  min-width: 0;
+  max-width: 100%;
+}
+
 body {
   margin: 0;
   background: var(--paper);

@@ -63,12 +63,12 @@ export default function TripDetailPage() {
   }
 
   if (!isLoaded) {
-    return <main className="mx-auto min-h-[calc(100vh-73px)] max-w-4xl px-6 py-12" aria-live="polite">読み込み中…</main>;
+    return <main className="mx-auto min-h-[calc(100vh-73px)] max-w-4xl px-4 py-12 sm:px-6" aria-live="polite">読み込み中…</main>;
   }
 
   if (!trip) {
     return (
-      <main className="mx-auto min-h-[calc(100vh-73px)] max-w-4xl px-6 py-12">
+      <main className="mx-auto min-h-[calc(100vh-73px)] max-w-4xl px-4 py-12 sm:px-6">
         <p className="rounded-2xl border border-[#DDD2C0] bg-[#FFFDF7] p-8 text-center text-[#776D62]">旅が見つかりませんでした。</p>
         <Link href="/" className="mt-6 inline-flex text-sm text-[#776D62] hover:text-[#4A443E]">← 一覧に戻る</Link>
       </main>
@@ -76,17 +76,17 @@ export default function TripDetailPage() {
   }
 
   return (
-    <main className="mx-auto min-h-[calc(100vh-73px)] max-w-4xl px-6 py-10 sm:py-14">
+    <main className="mx-auto min-h-[calc(100vh-73px)] max-w-4xl px-4 py-10 sm:px-6 sm:py-14">
       <Link href="/" className="inline-flex items-center gap-2 text-sm text-[#776D62] transition hover:text-[#4A443E]">← 一覧に戻る</Link>
 
-      <section className="mt-6 rounded-2xl border border-[#DDD2C0] bg-[#FFFDF7] p-6 sm:p-8">
+      <section className="mt-6 rounded-2xl border border-[#DDD2C0] bg-[#FFFDF7] p-5 sm:p-8">
         <div className="flex flex-wrap items-start justify-between gap-5">
           <div className="min-w-0">
             <p className="mb-2 text-sm tracking-wide text-[#9A8F80]">{trip.destination}</p>
             <h1 className="text-3xl font-medium leading-relaxed">{trip.title}</h1>
             <p className="mt-3 text-sm text-[#776D62]">{formatDate(trip.startDate)} 〜 {formatDate(trip.endDate)}</p>
           </div>
-          <Link href={`/trips/${trip.id}/bookmark`} className="rounded-xl px-5 py-3 text-sm font-medium text-white transition hover:brightness-95" style={{ backgroundColor: trip.accentColor }}>
+          <Link href={`/trips/${trip.id}/bookmark`} className="shrink-0 rounded-xl px-5 py-3 text-sm font-medium text-white transition hover:brightness-95" style={{ backgroundColor: trip.accentColor }}>
             しおりを見る
           </Link>
         </div>

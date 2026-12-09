@@ -26,7 +26,7 @@ export default function BookmarkView({ trip, items }: { trip: Trip; items: Itine
         <div className="mt-7 h-1 w-16 rounded-full" style={{ backgroundColor: trip.accentColor }} />
       </header>
 
-      <div className="space-y-8 px-8 py-8 sm:space-y-10 sm:px-12 sm:py-10">
+      <div className="space-y-8 px-5 py-8 sm:space-y-10 sm:px-12 sm:py-10">
         {dayGroups.length === 0 ? (
           <p className="rounded-xl border border-dashed border-[#DDD2C0] px-5 py-8 text-center text-sm text-[#9A8F80]">旅程はまだありません</p>
         ) : (

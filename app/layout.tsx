@@ -2,6 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import "./globals.css";
 
+export const viewport = {
+  width: "device-width",
+  initialScale: 1,
+};
+
 export const metadata: Metadata = {
   title: "はくちず — 旅のしおり",
   description: "旅の計画を、しおりに残す。",

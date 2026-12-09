@@ -44,33 +44,33 @@ export default function ItineraryForm({ tripId, initial, submitLabel, onSubmit, 
     }
   }
 
-  const fieldClass = "mt-2 w-full rounded-xl border border-[#DDD2C0] bg-[#FFFDF7] px-4 py-3 text-[#4A443E] outline-none transition focus:border-[#9A8F80] focus:ring-2 focus:ring-[#DDD2C0]/60";
+  const fieldClass = "mt-2 w-full min-w-0 rounded-xl border border-[#DDD2C0] bg-[#FFFDF7] px-4 py-3 text-[#4A443E] outline-none transition focus:border-[#9A8F80] focus:ring-2 focus:ring-[#DDD2C0]/60";
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <label className="block text-sm font-medium">
+      <div className="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2">
+        <label className="block min-w-0 text-sm font-medium">
           日付
           <input required type="date" value={date} onChange={(event) => setDate(event.target.value)} className={fieldClass} />
         </label>
-        <label className="block text-sm font-medium">
+        <label className="block min-w-0 text-sm font-medium">
           時刻
           <input required type="time" value={time} onChange={(event) => setTime(event.target.value)} className={fieldClass} />
         </label>
       </div>
-      <label className="block text-sm font-medium">
+      <label className="block min-w-0 text-sm font-medium">
         タイトル
         <input required maxLength={80} value={title} onChange={(event) => setTitle(event.target.value)} placeholder="例：お寺を見学" className={fieldClass} />
       </label>
-      <label className="block text-sm font-medium">
+      <label className="block min-w-0 text-sm font-medium">
         場所 <span className="font-normal text-[#9A8F80]">（任意）</span>
         <input maxLength={100} value={place} onChange={(event) => setPlace(event.target.value)} placeholder="例：清水寺" className={fieldClass} />
       </label>
-      <label className="block text-sm font-medium">
+      <label className="block min-w-0 text-sm font-medium">
         メモ <span className="font-normal text-[#9A8F80]">（任意）</span>
         <textarea maxLength={500} rows={3} value={memo} onChange={(event) => setMemo(event.target.value)} placeholder="持ち物や予約番号など" className={`${fieldClass} resize-y`} />
       </label>
-      <label className="block text-sm font-medium">
+      <label className="block min-w-0 text-sm font-medium">
         カテゴリ
         <select value={category} onChange={(event) => setCategory(event.target.value as ItineraryCategory)} className={fieldClass}>
           {CATEGORIES.map((value) => <option key={value} value={value}>{value}</option>)}

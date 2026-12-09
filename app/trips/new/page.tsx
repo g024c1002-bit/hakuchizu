@@ -32,7 +32,7 @@ export default function NewTripPage() {
   const inputClass = "mt-2 w-full rounded-xl border border-[#DDD2C0] bg-[#FFFDF7] px-4 py-3 text-[#4A443E] outline-none transition placeholder:text-[#B0A698] focus:border-[#9A8F80] focus:ring-2 focus:ring-[#DDD2C0]/60";
 
   return (
-    <main className="mx-auto min-h-[calc(100vh-73px)] max-w-2xl px-6 py-10 sm:py-14">
+    <main className="mx-auto min-h-[calc(100vh-73px)] max-w-2xl px-4 py-10 sm:px-6 sm:py-14">
       <Link href="/" className="inline-flex items-center gap-2 text-sm text-[#776D62] transition hover:text-[#4A443E]">
         <span aria-hidden="true">←</span> 一覧に戻る
       </Link>
