@@ -40,3 +40,30 @@ export function addItem(item: ItineraryItem): HakuchizuData {
   saveData(next);
   return next;
 }
+
+export function updateItem(item: ItineraryItem): HakuchizuData {
+  const data = loadData();
+  const next = {
+    ...data,
+    items: data.items.map((current) => (current.id === item.id ? item : current)),
+  };
+  saveData(next);
+  return next;
+}
+
+export function deleteItem(itemId: string): HakuchizuData {
+  const data = loadData();
+  const next = { ...data, items: data.items.filter((item) => item.id !== itemId) };
+  saveData(next);
+  return next;
+}
+
+export function deleteTrip(tripId: string): HakuchizuData {
+  const data = loadData();
+  const next = {
+    trips: data.trips.filter((trip) => trip.id !== tripId),
+    items: data.items.filter((item) => item.tripId !== tripId),
+  };
+  saveData(next);
+  return next;
+}
