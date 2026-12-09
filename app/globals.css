@@ -62,3 +62,59 @@ button { cursor: pointer; }
 }
 
 ::selection { background: #e5d6bd; }
+
+@page {
+  size: A4;
+  margin: 12mm;
+}
+
+@media print {
+  html,
+  body {
+    background: #F6F1E7 !important;
+    color: #4A443E !important;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  body > header,
+  .bookmark-actions,
+  .bookmark-page-shell > :not(.bookmark-sheet),
+  nextjs-portal {
+    display: none !important;
+  }
+
+  body > .bookmark-page-shell {
+    width: auto !important;
+    max-width: none !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .bookmark-sheet {
+    width: auto !important;
+    max-width: none !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    overflow: visible !important;
+    border: 1px solid #DDD2C0 !important;
+    border-radius: 16px !important;
+    background: #FFFDF7 !important;
+    box-shadow: none !important;
+    print-color-adjust: exact !important;
+    -webkit-print-color-adjust: exact !important;
+  }
+
+  .bookmark-sheet,
+  .bookmark-sheet * {
+    print-color-adjust: exact !important;
+    -webkit-print-color-adjust: exact !important;
+  }
+
+  .bookmark-sheet section,
+  .bookmark-sheet li {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+}
