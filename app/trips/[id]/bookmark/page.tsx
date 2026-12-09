@@ -34,8 +34,18 @@ export default function BookmarkPage() {
   }
 
   return (
-    <main className="mx-auto min-h-[calc(100vh-73px)] max-w-5xl px-6 py-8 sm:py-12">
-      <Link href={`/trips/${trip.id}`} className="mb-6 inline-flex items-center gap-2 text-sm text-[#776D62] transition hover:text-[#4A443E]">← 旅程に戻る</Link>
+    <main className="bookmark-page-shell mx-auto min-h-[calc(100vh-73px)] max-w-5xl px-6 py-8 sm:py-12">
+      <div className="bookmark-actions mb-6 flex flex-wrap items-center justify-between gap-3">
+        <Link href={`/trips/${trip.id}`} className="inline-flex items-center gap-2 text-sm text-[#776D62] transition hover:text-[#4A443E]">← 旅程に戻る</Link>
+        <button
+          type="button"
+          onClick={() => window.print()}
+          className="rounded-xl px-5 py-3 text-sm font-medium text-white transition hover:brightness-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4A443E] focus-visible:ring-offset-2"
+          style={{ backgroundColor: trip.accentColor }}
+        >
+          PDFで保存
+        </button>
+      </div>
       <BookmarkView trip={trip} items={items} />
     </main>
   );

@@ -16,7 +16,7 @@ export default function BookmarkView({ trip, items }: { trip: Trip; items: Itine
   }, []);
 
   return (
-    <article className="mx-auto min-h-[900px] max-w-3xl overflow-hidden rounded-2xl border border-[#DDD2C0] bg-[#FFFDF7] shadow-[0_12px_36px_rgba(74,68,62,0.08)]" style={{ "--accent": trip.accentColor } as React.CSSProperties}>
+    <article className="bookmark-sheet mx-auto min-h-[900px] max-w-3xl overflow-hidden rounded-2xl border border-[#DDD2C0] bg-[#FFFDF7] shadow-[0_12px_36px_rgba(74,68,62,0.08)]" style={{ "--accent": trip.accentColor } as React.CSSProperties}>
       <header className="relative border-b border-[#DDD2C0] px-8 pb-8 pt-12 sm:px-12 sm:pb-10 sm:pt-14">
         <span className="ribbon" aria-hidden="true" />
         <p className="text-sm tracking-[0.18em] text-[#9A8F80]">TRAVEL BOOK</p>
