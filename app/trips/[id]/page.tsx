@@ -1,0 +1,142 @@
+"use client";
+
+import Link from "next/link";
+import { useParams, useRouter } from "next/navigation";
+import { useEffect, useMemo, useState } from "react";
+import ItineraryForm from "@/components/ItineraryForm";
+import { addItem, deleteItem, deleteTrip, loadData, updateItem } from "@/lib/store";
+import type { ItineraryItem, Trip } from "@/lib/types";
+
+function formatDate(date: string) {
+  const [year, month, day] = date.split("-").map(Number);
+  return `${year}年${month}月${day}日`;
+}
+
+export default function TripDetailPage() {
+  const { id } = useParams<{ id: string }>();
+  const router = useRouter();
+  const [trip, setTrip] = useState<Trip | null>(null);
+  const [items, setItems] = useState<ItineraryItem[]>([]);
+  const [isLoaded, setIsLoaded] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
+
+  function refreshData() {
+    const data = loadData();
+    setTrip(data.trips.find((entry) => entry.id === id) ?? null);
+    setItems(data.items.filter((item) => item.tripId === id));
+  }
+
+  useEffect(() => {
+    refreshData();
+    setIsLoaded(true);
+    // Load the requested trip when the route parameter changes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [id]);
+
+  const sortedItems = useMemo(
+    () => [...items].sort((left, right) => left.date.localeCompare(right.date) || left.time.localeCompare(right.time)),
+    [items],
+  );
+
+  function handleAdd(values: Omit<ItineraryItem, "id">) {
+    addItem({ ...values, id: crypto.randomUUID() });
+    refreshData();
+  }
+
+  function handleUpdate(values: Omit<ItineraryItem, "id">, itemId: string) {
+    updateItem({ ...values, id: itemId });
+    setEditingId(null);
+    refreshData();
+  }
+
+  function handleDeleteItem(item: ItineraryItem) {
+    if (!window.confirm(`「${item.title}」を削除しますか？`)) return;
+    deleteItem(item.id);
+    refreshData();
+  }
+
+  function handleDeleteTrip() {
+    if (!trip || !window.confirm(`「${trip.title}」と旅程をすべて削除しますか？`)) return;
+    deleteTrip(trip.id);
+    router.push("/");
+    router.refresh();
+  }
+
+  if (!isLoaded) {
+    return <main className="mx-auto min-h-[calc(100vh-73px)] max-w-4xl px-6 py-12" aria-live="polite">読み込み中…</main>;
+  }
+
+  if (!trip) {
+    return (
+      <main className="mx-auto min-h-[calc(100vh-73px)] max-w-4xl px-6 py-12">
+        <p className="rounded-2xl border border-[#DDD2C0] bg-[#FFFDF7] p-8 text-center text-[#776D62]">旅が見つかりませんでした。</p>
+        <Link href="/" className="mt-6 inline-flex text-sm text-[#776D62] hover:text-[#4A443E]">← 一覧に戻る</Link>
+      </main>
+    );
+  }
+
+  return (
+    <main className="mx-auto min-h-[calc(100vh-73px)] max-w-4xl px-6 py-10 sm:py-14">
+      <Link href="/" className="inline-flex items-center gap-2 text-sm text-[#776D62] transition hover:text-[#4A443E]">← 一覧に戻る</Link>
+
+      <section className="mt-6 rounded-2xl border border-[#DDD2C0] bg-[#FFFDF7] p-6 sm:p-8">
+        <div className="flex flex-wrap items-start justify-between gap-5">
+          <div className="min-w-0">
+            <p className="mb-2 text-sm tracking-wide text-[#9A8F80]">{trip.destination}</p>
+            <h1 className="text-3xl font-medium leading-relaxed">{trip.title}</h1>
+            <p className="mt-3 text-sm text-[#776D62]">{formatDate(trip.startDate)} 〜 {formatDate(trip.endDate)}</p>
+          </div>
+          <Link href={`/trips/${trip.id}/bookmark`} className="rounded-xl px-5 py-3 text-sm font-medium text-white transition hover:brightness-95" style={{ backgroundColor: trip.accentColor }}>
+            しおりを見る
+          </Link>
+        </div>
+      </section>
+
+      <section className="mt-8">
+        <h2 className="mb-4 text-xl font-medium">旅程</h2>
+        {sortedItems.length === 0 ? (
+          <p className="rounded-2xl border border-[#DDD2C0] bg-[#FFFDF7] px-5 py-6 text-sm text-[#9A8F80]">旅程はまだありません。下のフォームから追加できます。</p>
+        ) : (
+          <ol className="space-y-3">
+            {sortedItems.map((item) => (
+              <li key={item.id} className="rounded-2xl border border-[#DDD2C0] bg-[#FFFDF7] p-5 sm:p-6">
+                {editingId === item.id ? (
+                  <ItineraryForm
+                    key={`edit-${item.id}`}
+                    tripId={trip.id}
+                    initial={item}
+                    submitLabel="変更を保存"
+                    onSubmit={(values) => handleUpdate(values, item.id)}
+                    onCancel={() => setEditingId(null)}
+                  />
+                ) : (
+                  <div className="flex flex-wrap items-start justify-between gap-4">
+                    <div className="min-w-0">
+                      <p className="text-sm text-[#9A8F80]">{formatDate(item.date)} ・ {item.time}{item.category ? ` ・ ${item.category}` : ""}</p>
+                      <h3 className="mt-2 text-lg font-medium">{item.title}</h3>
+                      {item.place && <p className="mt-1 text-sm text-[#776D62]">場所：{item.place}</p>}
+                      {item.memo && <p className="mt-3 whitespace-pre-wrap text-sm leading-7 text-[#776D62]">{item.memo}</p>}
+                    </div>
+                    <div className="flex gap-2">
+                      <button type="button" onClick={() => setEditingId(item.id)} className="rounded-xl border border-[#DDD2C0] px-4 py-2 text-sm text-[#4A443E] transition hover:bg-[#F6F1E7]">編集</button>
+                      <button type="button" onClick={() => handleDeleteItem(item)} className="rounded-xl border border-[#DDD2C0] px-4 py-2 text-sm text-[#A85D4E] transition hover:bg-[#FBF1ED]">削除</button>
+                    </div>
+                  </div>
+                )}
+              </li>
+            ))}
+          </ol>
+        )}
+      </section>
+
+      <section className="mt-10 rounded-2xl border border-[#DDD2C0] bg-[#FFFDF7] p-6 sm:p-8">
+        <h2 className="mb-6 text-xl font-medium">旅程を追加</h2>
+        <ItineraryForm tripId={trip.id} submitLabel="旅程を追加" onSubmit={handleAdd} />
+      </section>
+
+      <div className="mt-10 border-t border-[#DDD2C0] pt-6">
+        <button type="button" onClick={handleDeleteTrip} className="rounded-xl border border-[#CBA79C] px-5 py-3 text-sm text-[#9A4F43] transition hover:bg-[#FBF1ED]">旅を削除</button>
+      </div>
+    </main>
+  );
+}
