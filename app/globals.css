@@ -1,0 +1,132 @@
+@import url("https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500&display=swap");
+@import "tailwindcss";
+
+:root {
+  --paper: #f6f1e7;
+  --card: #fffdf7;
+  --ink: #4a443e;
+  --muted: #9a8f80;
+  --line: #ddd2c0;
+}
+
+* { box-sizing: border-box; }
+
+html,
+body {
+  overflow-x: hidden;
+}
+
+input,
+select,
+textarea {
+  min-width: 0;
+  max-width: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: "Zen Maru Gothic", "Hiragino Maru Gothic ProN", "Yu Gothic", sans-serif;
+  font-weight: 400;
+}
+
+button, input { font: inherit; }
+button { cursor: pointer; }
+
+.shelf {
+  border-bottom: 3px solid #c9bda9;
+  box-shadow: 0 5px 0 #e5dccd;
+  padding-bottom: 18px;
+}
+
+.bookmark-card {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--card);
+  box-shadow: 0 3px 10px rgb(74 68 62 / 5%);
+  transition: transform 160ms ease, box-shadow 160ms ease;
+}
+
+.bookmark-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 18px rgb(74 68 62 / 9%);
+}
+
+.bookmark-card::before {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 6px;
+  background: var(--accent);
+  content: "";
+}
+
+.ribbon {
+  position: absolute;
+  top: -1px;
+  right: 20px;
+  width: 16px;
+  height: 54px;
+  background: var(--accent);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%);
+}
+
+::selection { background: #e5d6bd; }
+
+@page {
+  size: A4;
+  margin: 12mm;
+}
+
+@media print {
+  html,
+  body {
+    background: #F6F1E7 !important;
+    color: #4A443E !important;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  body > header,
+  .bookmark-actions,
+  .bookmark-page-shell > :not(.bookmark-sheet),
+  nextjs-portal {
+    display: none !important;
+  }
+
+  body > .bookmark-page-shell {
+    width: auto !important;
+    max-width: none !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .bookmark-sheet {
+    width: auto !important;
+    max-width: none !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    overflow: visible !important;
+    border: 1px solid #DDD2C0 !important;
+    border-radius: 16px !important;
+    background: #FFFDF7 !important;
+    box-shadow: none !important;
+    print-color-adjust: exact !important;
+    -webkit-print-color-adjust: exact !important;
+  }
+
+  .bookmark-sheet,
+  .bookmark-sheet * {
+    print-color-adjust: exact !important;
+    -webkit-print-color-adjust: exact !important;
+  }
+
+  .bookmark-sheet section,
+  .bookmark-sheet li {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+}
