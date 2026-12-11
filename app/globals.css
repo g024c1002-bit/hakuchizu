@@ -25,10 +25,19 @@ textarea {
 
 input[type="date"],
 input[type="time"] {
+  box-sizing: border-box;
   width: 100%;
   min-width: 0;
   max-width: 100%;
   display: block;
+}
+
+@media (pointer: coarse) {
+  input[type="date"],
+  input[type="time"] {
+    -webkit-appearance: none;
+    appearance: none;
+  }
 }
 
 body {
