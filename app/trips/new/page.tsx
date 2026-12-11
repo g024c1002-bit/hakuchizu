@@ -29,7 +29,7 @@ export default function NewTripPage() {
     router.refresh();
   }
 
-  const inputClass = "mt-2 w-full rounded-xl border border-[#DDD2C0] bg-[#FFFDF7] px-4 py-3 text-[#4A443E] outline-none transition placeholder:text-[#B0A698] focus:border-[#9A8F80] focus:ring-2 focus:ring-[#DDD2C0]/60";
+  const inputClass = "mt-2 w-full min-w-0 rounded-xl border border-[#DDD2C0] bg-[#FFFDF7] px-4 py-3 text-[#4A443E] outline-none transition placeholder:text-[#B0A698] focus:border-[#9A8F80] focus:ring-2 focus:ring-[#DDD2C0]/60";
 
   return (
     <main className="mx-auto min-h-[calc(100vh-73px)] max-w-2xl px-4 py-10 sm:px-6 sm:py-14">
@@ -42,22 +42,22 @@ export default function NewTripPage() {
         <p className="mt-3 text-sm text-[#776D62]">旅のことを教えてください。</p>
       </div>
 
-      <form onSubmit={handleSubmit} className="rounded-2xl border border-[#DDD2C0] bg-[#FFFDF7] p-6 shadow-[0_4px_16px_rgba(74,68,62,0.04)] sm:p-8">
+      <form onSubmit={handleSubmit} className="rounded-2xl border border-[#DDD2C0] bg-[#FFFDF7] p-5 shadow-[0_4px_16px_rgba(74,68,62,0.04)] sm:p-8">
         <div className="space-y-5">
-          <label className="block text-sm font-medium">
+          <label className="block min-w-0 text-sm font-medium">
             旅の名前
             <input required maxLength={60} value={title} onChange={(event) => setTitle(event.target.value)} placeholder="例：京都で紅葉めぐり" className={inputClass} />
           </label>
-          <label className="block text-sm font-medium">
+          <label className="block min-w-0 text-sm font-medium">
             行き先
             <input required maxLength={60} value={destination} onChange={(event) => setDestination(event.target.value)} placeholder="例：京都" className={inputClass} />
           </label>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <label className="block text-sm font-medium">
+          <div className="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2">
+            <label className="block min-w-0 text-sm font-medium">
               出発日
               <input required type="date" value={startDate} onChange={(event) => setStartDate(event.target.value)} className={inputClass} />
             </label>
-            <label className="block text-sm font-medium">
+            <label className="block min-w-0 text-sm font-medium">
               帰着日
               <input required type="date" min={startDate || undefined} value={endDate} onChange={(event) => setEndDate(event.target.value)} className={inputClass} />
             </label>
