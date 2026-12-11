@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import HeaderNavigation from "@/components/HeaderNavigation";
 import "./globals.css";
 
 export const viewport = {
@@ -17,12 +18,13 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <html lang="ja">
       <body>
         <header className="border-b border-[#DDD2C0] bg-[#FFFDF7]/80">
-          <div className="mx-auto flex max-w-5xl items-center px-6 py-5">
-            <Link href="/" className="flex items-center gap-3 no-underline">
-              <span aria-hidden="true" className="flex h-9 w-8 items-center justify-center rounded-t-sm bg-[#81907A] text-lg text-white">は</span>
-              <span className="text-xl font-medium tracking-wide text-[#4A443E]">はくちず</span>
+          <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3 sm:flex-nowrap sm:gap-6 sm:px-6 sm:py-5">
+            <Link href="/" className="flex shrink-0 items-center gap-2 no-underline sm:gap-3">
+              <span aria-hidden="true" className="flex h-8 w-7 items-center justify-center rounded-t-sm bg-[#81907A] text-base text-white sm:h-9 sm:w-8 sm:text-lg">は</span>
+              <span className="text-base font-medium tracking-wide text-[#4A443E] sm:text-xl">はくちず</span>
             </Link>
-            <span className="ml-auto hidden text-sm text-[#9A8F80] sm:block">旅の計画を、しおりに残そう。</span>
+            <HeaderNavigation />
+            <span className="ml-auto hidden whitespace-nowrap text-sm text-[#9A8F80] sm:block">旅の計画を、しおりに残そう。</span>
           </div>
         </header>
         {children}

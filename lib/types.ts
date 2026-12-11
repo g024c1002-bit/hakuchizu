@@ -21,7 +21,21 @@ export type ItineraryItem = {
   category?: ItineraryCategory;
 };
 
+export type WishCategory = "観光" | "食事" | "カフェ" | "宿泊" | "その他";
+
+export type WishPlace = {
+  id: string;
+  name: string;
+  area: string;
+  category: WishCategory;
+  memo?: string;
+  visited: boolean;
+  createdAt: string;
+  updatedAt: string;
+};
+
 export type HakuchizuData = {
   trips: Trip[];
   items: ItineraryItem[];
+  wishes: WishPlace[];
 };

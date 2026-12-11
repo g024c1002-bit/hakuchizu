@@ -1,8 +1,8 @@
-import type { HakuchizuData, ItineraryItem, Trip } from "./types";
+import type { HakuchizuData, ItineraryItem, Trip, WishPlace } from "./types";
 
 export const STORAGE_KEY = "hakuchizu:v1";
 
-const EMPTY_DATA: HakuchizuData = { trips: [], items: [] };
+const EMPTY_DATA: HakuchizuData = { trips: [], items: [], wishes: [] };
 
 export function loadData(): HakuchizuData {
   if (typeof window === "undefined") return EMPTY_DATA;
@@ -14,8 +14,10 @@ export function loadData(): HakuchizuData {
     if (!parsed || typeof parsed !== "object") return EMPTY_DATA;
     const data = parsed as Partial<HakuchizuData>;
     return {
+      ...data,
       trips: Array.isArray(data.trips) ? data.trips : [],
       items: Array.isArray(data.items) ? data.items : [],
+      wishes: Array.isArray(data.wishes) ? data.wishes : [],
     };
   } catch {
     return EMPTY_DATA;
@@ -61,9 +63,34 @@ export function deleteItem(itemId: string): HakuchizuData {
 export function deleteTrip(tripId: string): HakuchizuData {
   const data = loadData();
   const next = {
+    ...data,
     trips: data.trips.filter((trip) => trip.id !== tripId),
     items: data.items.filter((item) => item.tripId !== tripId),
   };
+  saveData(next);
+  return next;
+}
+
+export function addWish(wish: WishPlace): HakuchizuData {
+  const data = loadData();
+  const next = { ...data, wishes: [wish, ...data.wishes] };
+  saveData(next);
+  return next;
+}
+
+export function updateWish(wish: WishPlace): HakuchizuData {
+  const data = loadData();
+  const next = {
+    ...data,
+    wishes: data.wishes.map((current) => (current.id === wish.id ? wish : current)),
+  };
+  saveData(next);
+  return next;
+}
+
+export function deleteWish(wishId: string): HakuchizuData {
+  const data = loadData();
+  const next = { ...data, wishes: data.wishes.filter((wish) => wish.id !== wishId) };
   saveData(next);
   return next;
 }
