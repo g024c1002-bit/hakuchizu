@@ -45,11 +45,13 @@ export default function NewTripPage() {
       <form onSubmit={handleSubmit} className="rounded-2xl border border-[#DDD2C0] bg-[#FFFDF7] p-5 shadow-[0_4px_16px_rgba(74,68,62,0.04)] sm:p-8">
         <div className="space-y-5">
           <label className="block min-w-0 text-sm font-medium">
-            旅の名前
-            <input required maxLength={60} value={title} onChange={(event) => setTitle(event.target.value)} placeholder="例：京都で紅葉めぐり" className={inputClass} />
+            <span className="block">旅の名前</span>
+            <span className="mt-1 block text-xs font-normal text-[#9A8F80]">しおりの表紙になる名前</span>
+            <input required maxLength={60} value={title} onChange={(event) => setTitle(event.target.value)} placeholder="例：卒業旅行" className={inputClass} />
           </label>
           <label className="block min-w-0 text-sm font-medium">
-            行き先
+            <span className="block">行き先</span>
+            <span className="mt-1 block text-xs font-normal text-[#9A8F80]">行く場所</span>
             <input required maxLength={60} value={destination} onChange={(event) => setDestination(event.target.value)} placeholder="例：京都" className={inputClass} />
           </label>
           <div className="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2">
