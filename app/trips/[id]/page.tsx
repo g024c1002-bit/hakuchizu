@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import ItineraryForm from "@/components/ItineraryForm";
+import { formatTripDay } from "@/lib/trip-dates";
 import { addItem, deleteItem, deleteTrip, loadData, updateItem } from "@/lib/store";
 import type { ItineraryItem, Trip } from "@/lib/types";
 
@@ -104,6 +105,8 @@ export default function TripDetailPage() {
                   <ItineraryForm
                     key={`edit-${item.id}`}
                     tripId={trip.id}
+                    tripStartDate={trip.startDate}
+                    tripEndDate={trip.endDate}
                     initial={item}
                     submitLabel="変更を保存"
                     onSubmit={(values) => handleUpdate(values, item.id)}
@@ -112,7 +115,7 @@ export default function TripDetailPage() {
                 ) : (
                   <div className="flex flex-wrap items-start justify-between gap-4">
                     <div className="min-w-0">
-                      <p className="text-sm text-[#9A8F80]">{formatDate(item.date)} ・ {item.time}{item.category ? ` ・ ${item.category}` : ""}</p>
+                      <p className="text-sm text-[#9A8F80]">{formatTripDay(item.date, trip.startDate)} ・ {item.time}{item.category ? ` ・ ${item.category}` : ""}</p>
                       <h3 className="mt-2 text-lg font-medium">{item.title}</h3>
                       {item.place && <p className="mt-1 text-sm text-[#776D62]">場所：{item.place}</p>}
                       {item.memo && <p className="mt-3 whitespace-pre-wrap text-sm leading-7 text-[#776D62]">{item.memo}</p>}
@@ -131,7 +134,7 @@ export default function TripDetailPage() {
 
       <section className="mt-10 rounded-2xl border border-[#DDD2C0] bg-[#FFFDF7] p-6 sm:p-8">
         <h2 className="mb-6 text-xl font-medium">旅程を追加</h2>
-        <ItineraryForm tripId={trip.id} submitLabel="旅程を追加" onSubmit={handleAdd} />
+        <ItineraryForm tripId={trip.id} tripStartDate={trip.startDate} tripEndDate={trip.endDate} submitLabel="旅程を追加" onSubmit={handleAdd} />
       </section>
 
       <div className="mt-10 border-t border-[#DDD2C0] pt-6">

@@ -1,4 +1,5 @@
 import type { ItineraryItem, Trip } from "@/lib/types";
+import { formatTripDay } from "@/lib/trip-dates";
 
 function formatDate(date: string) {
   const [year, month, day] = date.split("-").map(Number);
@@ -34,7 +35,7 @@ export default function BookmarkView({ trip, items }: { trip: Trip; items: Itine
             <section key={group.date}>
               <h2 className="mb-4 flex items-center gap-3 text-lg font-medium">
                 <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: trip.accentColor }} aria-hidden="true" />
-                {formatDate(group.date)}
+                {formatTripDay(group.date, trip.startDate)}
               </h2>
               <ol className="ml-[5px] space-y-0 border-l border-[#DDD2C0] pl-5">
                 {group.items.map((item) => (

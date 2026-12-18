@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { formatTripDay, getTripDateOptions } from "@/lib/trip-dates";
 import type { ItineraryCategory, ItineraryItem } from "@/lib/types";
 
 const CATEGORIES: ItineraryCategory[] = ["移動", "観光", "食事", "宿泊", "その他"];
@@ -9,14 +10,16 @@ type ItineraryValues = Omit<ItineraryItem, "id">;
 
 type ItineraryFormProps = {
   tripId: string;
+  tripStartDate: string;
+  tripEndDate: string;
   initial?: ItineraryItem;
   submitLabel: string;
   onSubmit: (values: ItineraryValues) => void;
   onCancel?: () => void;
 };
 
-export default function ItineraryForm({ tripId, initial, submitLabel, onSubmit, onCancel }: ItineraryFormProps) {
-  const [date, setDate] = useState(initial?.date ?? "");
+export default function ItineraryForm({ tripId, tripStartDate, tripEndDate, initial, submitLabel, onSubmit, onCancel }: ItineraryFormProps) {
+  const [date, setDate] = useState(initial?.date ?? tripStartDate);
   const [time, setTime] = useState(initial?.time ?? "");
   const [title, setTitle] = useState(initial?.title ?? "");
   const [place, setPlace] = useState(initial?.place ?? "");
@@ -35,7 +38,7 @@ export default function ItineraryForm({ tripId, initial, submitLabel, onSubmit, 
       category,
     });
     if (!initial) {
-      setDate("");
+      setDate(tripStartDate);
       setTime("");
       setTitle("");
       setPlace("");
@@ -45,13 +48,24 @@ export default function ItineraryForm({ tripId, initial, submitLabel, onSubmit, 
   }
 
   const fieldClass = "mt-2 w-full min-w-0 rounded-xl border border-[#DDD2C0] bg-[#FFFDF7] px-4 py-3 text-[#4A443E] outline-none transition focus:border-[#9A8F80] focus:ring-2 focus:ring-[#DDD2C0]/60";
+  const dateOptions = getTripDateOptions(tripStartDate, tripEndDate);
+  if (date && !dateOptions.some((option) => option.date === date)) {
+    dateOptions.push({ date, dayNumber: 0 });
+    dateOptions.sort((left, right) => left.date.localeCompare(right.date));
+  }
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
       <div className="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2">
         <label className="block min-w-0 text-sm font-medium">
           日付
-          <input required type="date" value={date} onChange={(event) => setDate(event.target.value)} className={fieldClass} />
+          <select required value={date} onChange={(event) => setDate(event.target.value)} className={fieldClass}>
+            {dateOptions.map((option) => (
+              <option key={option.date} value={option.date}>
+                {option.dayNumber > 0 ? formatTripDay(option.date, tripStartDate) : `期間外（${option.date.slice(5).replace("-", "/")}）`}
+              </option>
+            ))}
+          </select>
         </label>
         <label className="block min-w-0 text-sm font-medium">
           時刻
