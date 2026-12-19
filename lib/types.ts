@@ -6,6 +6,7 @@ export type Trip = {
   endDate: string;
   accentColor: string;
   createdAt: string;
+  autoCandidateWishIds?: string[];
 };
 
 export type ItineraryCategory = "移動" | "観光" | "食事" | "宿泊" | "その他";

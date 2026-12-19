@@ -1,4 +1,5 @@
 import type { Candidate, HakuchizuData, ItineraryItem, Trip, WishPlace } from "./types";
+import { candidateFromWish, destinationMatchesArea } from "./wish-matching";
 
 export const STORAGE_KEY = "hakuchizu:v1";
 
@@ -15,7 +16,10 @@ export function loadData(): HakuchizuData {
     const data = parsed as Partial<HakuchizuData>;
     return {
       ...data,
-      trips: Array.isArray(data.trips) ? data.trips : [],
+      trips: Array.isArray(data.trips) ? data.trips.map((trip) => ({
+        ...trip,
+        autoCandidateWishIds: Array.isArray(trip.autoCandidateWishIds) ? trip.autoCandidateWishIds : [],
+      })) : [],
       items: Array.isArray(data.items) ? data.items : [],
       wishes: Array.isArray(data.wishes) ? data.wishes : [],
       candidates: Array.isArray(data.candidates) ? data.candidates : [],
@@ -32,7 +36,62 @@ export function saveData(data: HakuchizuData): void {
 
 export function addTrip(trip: Trip): HakuchizuData {
   const data = loadData();
-  const next = { ...data, trips: [trip, ...data.trips] };
+  const existingAutoCandidateIds = new Set(trip.autoCandidateWishIds ?? []);
+  const autoCandidates = data.wishes.filter((wish) => {
+    if (wish.visited || existingAutoCandidateIds.has(wish.id) || !destinationMatchesArea(trip.destination, wish.area)) return false;
+    return !isWishAlreadyIncluded(data, trip.id, wish);
+  }).map((wish) => candidateFromWish(wish, trip));
+  const savedTrip = {
+    ...trip,
+    autoCandidateWishIds: [...new Set([...existingAutoCandidateIds, ...autoCandidates.flatMap((candidate) => candidate.wishId ? [candidate.wishId] : [])])],
+  };
+  const next = {
+    ...data,
+    trips: [savedTrip, ...data.trips],
+    candidates: [...data.candidates, ...autoCandidates],
+  };
+  saveData(next);
+  return next;
+}
+
+function isWishAlreadyIncluded(data: HakuchizuData, tripId: string, wish: WishPlace) {
+  const wishName = wish.name.trim();
+  const candidateExists = data.candidates.some((candidate) =>
+    candidate.tripId === tripId && (candidate.wishId === wish.id || (!candidate.wishId && candidate.title.trim() === wishName)),
+  );
+  const itemExists = data.items.some((item) => {
+    if (item.tripId !== tripId) return false;
+    const wishId = (item as ItineraryItem & { wishId?: string }).wishId;
+    return wishId === wish.id || (!wishId && item.title.trim() === wishName);
+  });
+  return candidateExists || itemExists;
+}
+
+export function ensureAutoCandidatesForTrip(tripId: string): HakuchizuData {
+  const data = loadData();
+  const trip = data.trips.find((item) => item.id === tripId);
+  if (!trip) return data;
+
+  const alreadyAddedIds = new Set(trip.autoCandidateWishIds ?? []);
+  const autoCandidates = data.wishes.filter((wish) => {
+    if (wish.visited || alreadyAddedIds.has(wish.id) || !destinationMatchesArea(trip.destination, wish.area)) return false;
+    return !isWishAlreadyIncluded(data, trip.id, wish);
+  }).map((wish) => candidateFromWish(wish, trip));
+
+  if (autoCandidates.length === 0) return data;
+
+  const updatedTrip = {
+    ...trip,
+    autoCandidateWishIds: [...new Set([
+      ...alreadyAddedIds,
+      ...autoCandidates.flatMap((candidate) => candidate.wishId ? [candidate.wishId] : []),
+    ])],
+  };
+  const next = {
+    ...data,
+    trips: data.trips.map((item) => item.id === tripId ? updatedTrip : item),
+    candidates: [...data.candidates, ...autoCandidates],
+  };
   saveData(next);
   return next;
 }
@@ -106,7 +165,22 @@ export function addCandidate(candidate: Candidate): HakuchizuData {
 
 export function deleteCandidate(candidateId: string): HakuchizuData {
   const data = loadData();
-  const next = { ...data, candidates: data.candidates.filter((candidate) => candidate.id !== candidateId) };
+  const candidate = data.candidates.find((item) => item.id === candidateId);
+  const matchedWishId = candidate?.wishId ?? data.wishes.find((wish) =>
+    wish.name.trim() === candidate?.title.trim()
+      && (!candidate?.place || wish.area.trim() === candidate.place.trim()),
+  )?.id;
+  const trips = candidate && matchedWishId
+    ? data.trips.map((trip) => trip.id !== candidate.tripId ? trip : {
+      ...trip,
+      autoCandidateWishIds: [...new Set([...(trip.autoCandidateWishIds ?? []), matchedWishId])],
+    })
+    : data.trips;
+  const next = {
+    ...data,
+    trips,
+    candidates: data.candidates.filter((item) => item.id !== candidateId),
+  };
   saveData(next);
   return next;
 }

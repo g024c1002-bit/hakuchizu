@@ -4,7 +4,8 @@ import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { addCandidate, addItem, addWish, deleteWish, loadData, updateWish } from "@/lib/store";
 import { getTripDateOptions, formatTripDay } from "@/lib/trip-dates";
-import type { ItineraryCategory, Trip, WishCategory, WishPlace } from "@/lib/types";
+import { candidateFromWish, mapWishCategory } from "@/lib/wish-matching";
+import type { Trip, WishCategory, WishPlace } from "@/lib/types";
 
 const CATEGORIES: WishCategory[] = ["観光", "食事", "カフェ", "宿泊", "その他"];
 const CATEGORY_COLORS: Record<WishCategory, string> = {
@@ -17,14 +18,6 @@ const CATEGORY_COLORS: Record<WishCategory, string> = {
 const inputClass = "mt-2 w-full min-w-0 rounded-xl border border-[#D8CBB2] bg-[#FFFDF7] px-4 py-3 text-[#3E382F] outline-none transition placeholder:text-[#8B8173] focus:border-[#6E6455] focus:ring-2 focus:ring-[#D8CBB2]/60";
 type WishValues = Pick<WishPlace, "name" | "area" | "category" | "memo">;
 type WishPlan = { tripId: string; mode: "candidate" | "date"; date: string; time: string };
-
-const WISH_TO_ITINERARY_CATEGORY: Record<WishCategory, ItineraryCategory> = {
-  観光: "観光",
-  食事: "食事",
-  カフェ: "食事",
-  宿泊: "宿泊",
-  その他: "その他",
-};
 
 function AddWishToTripForm({
   wish,
@@ -233,16 +226,7 @@ export default function WishlistPage() {
     if (!trip) return;
 
     if (plan.mode === "candidate") {
-      addCandidate({
-        id: crypto.randomUUID(),
-        tripId: trip.id,
-        wishId: wish.id,
-        title: wish.name,
-        place: wish.area || undefined,
-        memo: wish.memo,
-        category: WISH_TO_ITINERARY_CATEGORY[wish.category],
-        createdAt: new Date().toISOString(),
-      });
+      addCandidate(candidateFromWish(wish, trip));
     } else {
       addItem({
         id: crypto.randomUUID(),
@@ -252,7 +236,7 @@ export default function WishlistPage() {
         title: wish.name,
         place: wish.area || undefined,
         memo: wish.memo,
-        category: WISH_TO_ITINERARY_CATEGORY[wish.category],
+        category: mapWishCategory(wish.category),
       });
     }
 

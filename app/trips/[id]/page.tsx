@@ -5,7 +5,7 @@ import { useParams, useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import ItineraryForm from "@/components/ItineraryForm";
 import { formatTripDay } from "@/lib/trip-dates";
-import { addItem, deleteCandidate, deleteItem, deleteTrip, loadData, updateItem } from "@/lib/store";
+import { addItem, deleteCandidate, deleteItem, deleteTrip, ensureAutoCandidatesForTrip, updateItem } from "@/lib/store";
 import type { Candidate, ItineraryItem, Trip } from "@/lib/types";
 
 function formatDate(date: string) {
@@ -23,7 +23,7 @@ export default function TripDetailPage() {
   const [editingId, setEditingId] = useState<string | null>(null);
 
   function refreshData() {
-    const data = loadData();
+    const data = ensureAutoCandidatesForTrip(id);
     setTrip(data.trips.find((entry) => entry.id === id) ?? null);
     setItems(data.items.filter((item) => item.tripId === id));
     setCandidates(data.candidates.filter((candidate) => candidate.tripId === id));
