@@ -27,8 +27,8 @@ export default function BookmarkPage() {
   if (!trip) {
     return (
       <main className="mx-auto min-h-[calc(100vh-73px)] max-w-4xl px-4 py-12 sm:px-6">
-        <p className="rounded-2xl border border-[#DDD2C0] bg-[#FFFDF7] p-8 text-center text-[#776D62]">旅が見つかりませんでした。</p>
-        <Link href="/" className="mt-6 inline-flex text-sm text-[#776D62] hover:text-[#4A443E]">← 一覧に戻る</Link>
+        <p className="rounded-2xl border border-[#D8CBB2] bg-[#FFFDF7] p-8 text-center text-[#6E6455]">旅が見つかりませんでした。</p>
+        <Link href="/" className="mt-6 inline-flex text-sm text-[#6E6455] hover:text-[#3E382F]">← 一覧に戻る</Link>
       </main>
     );
   }
@@ -36,11 +36,11 @@ export default function BookmarkPage() {
   return (
     <main className="bookmark-page-shell mx-auto min-h-[calc(100vh-73px)] max-w-5xl px-4 py-8 sm:px-6 sm:py-12">
       <div className="bookmark-actions mb-6 flex flex-wrap items-center justify-between gap-3">
-        <Link href={`/trips/${trip.id}`} className="inline-flex items-center gap-2 text-sm text-[#776D62] transition hover:text-[#4A443E]">← 旅程に戻る</Link>
+        <Link href={`/trips/${trip.id}`} className="inline-flex items-center gap-2 text-sm text-[#6E6455] transition hover:text-[#3E382F]">← 旅程に戻る</Link>
         <button
           type="button"
           onClick={() => window.print()}
-          className="rounded-xl px-5 py-3 text-sm font-medium text-white transition hover:brightness-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4A443E] focus-visible:ring-offset-2"
+          className="rounded-xl px-5 py-3 text-sm font-medium text-white transition hover:brightness-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#3E382F] focus-visible:ring-offset-2"
           style={{ backgroundColor: trip.accentColor }}
         >
           PDFで保存

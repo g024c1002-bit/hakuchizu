@@ -70,22 +70,22 @@ export default function TripDetailPage() {
   if (!trip) {
     return (
       <main className="mx-auto min-h-[calc(100vh-73px)] max-w-4xl px-4 py-12 sm:px-6">
-        <p className="rounded-2xl border border-[#DDD2C0] bg-[#FFFDF7] p-8 text-center text-[#776D62]">旅が見つかりませんでした。</p>
-        <Link href="/" className="mt-6 inline-flex text-sm text-[#776D62] hover:text-[#4A443E]">← 一覧に戻る</Link>
+        <p className="rounded-2xl border border-[#D8CBB2] bg-[#FFFDF7] p-8 text-center text-[#6E6455]">旅が見つかりませんでした。</p>
+        <Link href="/" className="mt-6 inline-flex text-sm text-[#6E6455] hover:text-[#3E382F]">← 一覧に戻る</Link>
       </main>
     );
   }
 
   return (
     <main className="mx-auto min-h-[calc(100vh-73px)] max-w-4xl px-4 py-10 sm:px-6 sm:py-14">
-      <Link href="/" className="inline-flex items-center gap-2 text-sm text-[#776D62] transition hover:text-[#4A443E]">← 一覧に戻る</Link>
+      <Link href="/" className="inline-flex items-center gap-2 text-sm text-[#6E6455] transition hover:text-[#3E382F]">← 一覧に戻る</Link>
 
-      <section className="mt-6 rounded-2xl border border-[#DDD2C0] bg-[#FFFDF7] p-5 sm:p-8">
+      <section className="mt-6 rounded-2xl border border-[#D8CBB2] bg-[#FFFDF7] p-5 sm:p-8">
         <div className="flex flex-wrap items-start justify-between gap-5">
           <div className="min-w-0">
-            <p className="mb-2 text-sm tracking-wide text-[#9A8F80]">{trip.destination}</p>
+            <p className="mb-2 text-sm tracking-wide text-[#6E6455]">{trip.destination}</p>
             <h1 className="text-3xl font-medium leading-relaxed">{trip.title}</h1>
-            <p className="mt-3 text-sm text-[#776D62]">{formatDate(trip.startDate)} 〜 {formatDate(trip.endDate)}</p>
+            <p className="mt-3 text-sm text-[#6E6455]">{formatDate(trip.startDate)} 〜 {formatDate(trip.endDate)}</p>
           </div>
           <Link href={`/trips/${trip.id}/bookmark`} className="shrink-0 rounded-xl px-5 py-3 text-sm font-medium text-white transition hover:brightness-95" style={{ backgroundColor: trip.accentColor }}>
             しおりを見る
@@ -96,11 +96,11 @@ export default function TripDetailPage() {
       <section className="mt-8">
         <h2 className="mb-4 text-xl font-medium">旅程</h2>
         {sortedItems.length === 0 ? (
-          <p className="rounded-2xl border border-[#DDD2C0] bg-[#FFFDF7] px-5 py-6 text-sm text-[#9A8F80]">旅程はまだありません。下のフォームから追加できます。</p>
+          <p className="rounded-2xl border border-[#D8CBB2] bg-[#FFFDF7] px-5 py-6 text-sm text-[#6E6455]">旅程はまだありません。下のフォームから追加できます。</p>
         ) : (
           <ol className="space-y-3">
             {sortedItems.map((item) => (
-              <li key={item.id} className="rounded-2xl border border-[#DDD2C0] bg-[#FFFDF7] p-5 sm:p-6">
+              <li key={item.id} className="rounded-2xl border border-[#D8CBB2] bg-[#FFFDF7] p-5 sm:p-6">
                 {editingId === item.id ? (
                   <ItineraryForm
                     key={`edit-${item.id}`}
@@ -115,14 +115,14 @@ export default function TripDetailPage() {
                 ) : (
                   <div className="flex flex-wrap items-start justify-between gap-4">
                     <div className="min-w-0">
-                      <p className="text-sm text-[#9A8F80]">{formatTripDay(item.date, trip.startDate)} ・ {item.time}{item.category ? ` ・ ${item.category}` : ""}</p>
+                      <p className="text-sm text-[#6E6455]">{formatTripDay(item.date, trip.startDate)} ・ {item.time}{item.category ? ` ・ ${item.category}` : ""}</p>
                       <h3 className="mt-2 text-lg font-medium">{item.title}</h3>
-                      {item.place && <p className="mt-1 text-sm text-[#776D62]">場所：{item.place}</p>}
-                      {item.memo && <p className="mt-3 whitespace-pre-wrap text-sm leading-7 text-[#776D62]">{item.memo}</p>}
+                      {item.place && <p className="mt-1 text-sm text-[#6E6455]">場所：{item.place}</p>}
+                      {item.memo && <p className="mt-3 whitespace-pre-wrap text-sm leading-7 text-[#6E6455]">{item.memo}</p>}
                     </div>
                     <div className="flex gap-2">
-                      <button type="button" onClick={() => setEditingId(item.id)} className="rounded-xl border border-[#DDD2C0] px-4 py-2 text-sm text-[#4A443E] transition hover:bg-[#F6F1E7]">編集</button>
-                      <button type="button" onClick={() => handleDeleteItem(item)} className="rounded-xl border border-[#DDD2C0] px-4 py-2 text-sm text-[#A85D4E] transition hover:bg-[#FBF1ED]">削除</button>
+                      <button type="button" onClick={() => setEditingId(item.id)} className="rounded-xl border border-[#D8CBB2] px-4 py-2 text-sm text-[#3E382F] transition hover:bg-[#F6F1E7]">編集</button>
+                      <button type="button" onClick={() => handleDeleteItem(item)} className="rounded-xl border border-[#D8CBB2] px-4 py-2 text-sm text-[#A85D4E] transition hover:bg-[#FBF1ED]">削除</button>
                     </div>
                   </div>
                 )}
@@ -132,12 +132,12 @@ export default function TripDetailPage() {
         )}
       </section>
 
-      <section className="mt-10 rounded-2xl border border-[#DDD2C0] bg-[#FFFDF7] p-6 sm:p-8">
+      <section className="mt-10 rounded-2xl border border-[#D8CBB2] bg-[#FFFDF7] p-6 sm:p-8">
         <h2 className="mb-6 text-xl font-medium">旅程を追加</h2>
         <ItineraryForm tripId={trip.id} tripStartDate={trip.startDate} tripEndDate={trip.endDate} submitLabel="旅程を追加" onSubmit={handleAdd} />
       </section>
 
-      <div className="mt-10 border-t border-[#DDD2C0] pt-6">
+      <div className="mt-10 border-t border-[#D8CBB2] pt-6">
         <button type="button" onClick={handleDeleteTrip} className="rounded-xl border border-[#CBA79C] px-5 py-3 text-sm text-[#9A4F43] transition hover:bg-[#FBF1ED]">旅を削除</button>
       </div>
     </main>

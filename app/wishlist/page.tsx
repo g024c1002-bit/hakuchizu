@@ -12,7 +12,7 @@ const CATEGORY_COLORS: Record<WishCategory, string> = {
   宿泊: "#647F8C",
   その他: "#97879B",
 };
-const inputClass = "mt-2 w-full min-w-0 rounded-xl border border-[#DDD2C0] bg-[#FFFDF7] px-4 py-3 text-[#4A443E] outline-none transition placeholder:text-[#B0A698] focus:border-[#9A8F80] focus:ring-2 focus:ring-[#DDD2C0]/60";
+const inputClass = "mt-2 w-full min-w-0 rounded-xl border border-[#D8CBB2] bg-[#FFFDF7] px-4 py-3 text-[#3E382F] outline-none transition placeholder:text-[#8B8173] focus:border-[#6E6455] focus:ring-2 focus:ring-[#D8CBB2]/60";
 type WishValues = Pick<WishPlace, "name" | "area" | "category" | "memo">;
 
 function WishForm({
@@ -62,11 +62,11 @@ function WishForm({
         <textarea maxLength={500} rows={3} value={memo} onChange={(event) => setMemo(event.target.value)} placeholder="行きたい理由や気になること" className={`${inputClass} resize-y`} />
       </label>
       <div className="flex flex-wrap gap-3 pt-1">
-        <button type="submit" className="min-h-10 rounded-xl bg-[#4A443E] px-5 py-2.5 text-sm font-medium text-white transition hover:bg-[#655B52] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4A443E] focus-visible:ring-offset-2">
+        <button type="submit" className="min-h-10 rounded-xl bg-[#3E382F] px-5 py-2.5 text-sm font-medium text-white transition hover:bg-[#655B52] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#3E382F] focus-visible:ring-offset-2">
           {initial ? "変更を保存" : "リストに追加"}
         </button>
         {onCancel && (
-          <button type="button" onClick={onCancel} className="min-h-10 rounded-xl border border-[#DDD2C0] px-5 py-2.5 text-sm text-[#776D62] transition hover:bg-[#F6F1E7]">
+          <button type="button" onClick={onCancel} className="min-h-10 rounded-xl border border-[#D8CBB2] px-5 py-2.5 text-sm text-[#6E6455] transition hover:bg-[#F6F1E7]">
             キャンセル
           </button>
         )}
@@ -131,21 +131,21 @@ export default function WishlistPage() {
     <main className="mx-auto min-h-[calc(100vh-73px)] max-w-5xl px-4 py-10 sm:px-6 sm:py-14">
       <div className="mb-8 flex flex-wrap items-end justify-between gap-4 sm:mb-10">
         <div>
-          <p className="mb-2 text-sm tracking-[0.16em] text-[#9A8F80]">WISH LIST</p>
+          <p className="mb-2 text-sm tracking-[0.16em] text-[#6E6455]">WISH LIST</p>
           <h1 className="text-3xl font-medium tracking-wide sm:text-4xl">行きたいとこ</h1>
-          <p className="mt-3 text-sm text-[#776D62] sm:text-base">いつか行きたい場所を、ためておこう。</p>
+          <p className="mt-3 text-sm text-[#6E6455] sm:text-base">いつか行きたい場所を、ためておこう。</p>
         </div>
         <button
           type="button"
           onClick={() => { setFormOpen((open) => !open); setEditingId(null); }}
-          className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-[#4A443E] px-5 py-2.5 text-sm text-white transition hover:bg-[#655B52]"
+          className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-[#3E382F] px-5 py-2.5 text-sm text-white transition hover:bg-[#655B52]"
         >
           <span aria-hidden="true" className="text-lg leading-none">＋</span>{formOpen ? "閉じる" : "場所を追加"}
         </button>
       </div>
 
       {formOpen && (
-        <section aria-label="行きたい場所を追加" className="mb-8 rounded-2xl border border-[#DDD2C0] bg-[#FFFDF7] p-5 shadow-[0_4px_16px_rgba(74,68,62,0.04)] sm:p-7">
+        <section aria-label="行きたい場所を追加" className="mb-8 rounded-2xl border border-[#D8CBB2] bg-[#FFFDF7] p-5 shadow-[0_4px_16px_rgba(74,68,62,0.04)] sm:p-7">
           <h2 className="mb-5 text-lg font-medium">行きたい場所を追加</h2>
           <WishForm onSave={createWish} onCancel={() => setFormOpen(false)} />
         </section>
@@ -158,7 +158,7 @@ export default function WishlistPage() {
             type="button"
             aria-pressed={filter === key}
             onClick={() => setFilter(key)}
-            className={`min-h-10 rounded-full border px-4 py-2 text-sm transition ${filter === key ? "border-[#A85D4E] bg-[#A85D4E] text-white" : "border-[#DDD2C0] bg-[#FFFDF7] text-[#4A443E] hover:bg-[#F1EBDD]"}`}
+            className={`min-h-10 rounded-full border px-4 py-2 text-sm transition ${filter === key ? "border-[#A85D4E] bg-[#A85D4E] text-white" : "border-[#D8CBB2] bg-[#FFFDF7] text-[#3E382F] hover:bg-[#F1EBDD]"}`}
           >
             {label}
           </button>
@@ -166,12 +166,12 @@ export default function WishlistPage() {
       </div>
 
       {!loaded ? null : wishes.length === 0 ? (
-        <div className="flex min-h-52 flex-col items-center justify-center rounded-2xl border border-dashed border-[#DDD2C0] bg-[#FFFDF7]/70 px-6 text-center">
-          <p className="text-lg text-[#776D62]">まだ行きたいとこがありません</p>
-          <p className="mt-2 text-sm text-[#9A8F80]">気になる場所を追加して、リストにためておきましょう。</p>
+        <div className="flex min-h-52 flex-col items-center justify-center rounded-2xl border border-dashed border-[#D8CBB2] bg-[#FFFDF7]/70 px-6 text-center">
+          <p className="text-lg text-[#6E6455]">まだ行きたいとこがありません</p>
+          <p className="mt-2 text-sm text-[#6E6455]">気になる場所を追加して、リストにためておきましょう。</p>
         </div>
       ) : visibleWishes.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-[#DDD2C0] bg-[#FFFDF7]/70 px-6 py-12 text-center text-sm text-[#9A8F80]">
+        <div className="rounded-2xl border border-dashed border-[#D8CBB2] bg-[#FFFDF7]/70 px-6 py-12 text-center text-sm text-[#6E6455]">
           この条件にあてはまる場所はありません。
         </div>
       ) : (
@@ -181,7 +181,7 @@ export default function WishlistPage() {
             return (
               <article
                 key={wish.id}
-                className="min-w-0 rounded-2xl border border-[#DDD2C0] bg-[#FFFDF7] p-5 shadow-[0_3px_10px_rgba(74,68,62,0.05)]"
+                className="min-w-0 rounded-2xl border border-[#D8CBB2] bg-[#FFFDF7] p-5 shadow-[0_3px_10px_rgba(74,68,62,0.05)]"
                 style={{ borderLeftWidth: 6, borderLeftColor: color, opacity: wish.visited ? 0.68 : 1 }}
               >
                 {editingId === wish.id ? (
@@ -192,21 +192,21 @@ export default function WishlistPage() {
                 ) : (
                   <>
                     <div className="mb-3 flex min-w-0 flex-wrap items-start justify-between gap-2">
-                      <h2 className={`min-w-0 break-words text-lg font-medium ${wish.visited ? "text-[#9A8F80] line-through" : ""}`}>
+                      <h2 className={`min-w-0 break-words text-lg font-medium ${wish.visited ? "text-[#6E6455] line-through" : ""}`}>
                         {wish.name}
                       </h2>
                       <span className="shrink-0 rounded-full px-3 py-1 text-xs text-white" style={{ backgroundColor: color }}>
                         {wish.category}
                       </span>
                     </div>
-                    {wish.area && <p className="mb-2 text-sm text-[#9A8F80]">{wish.area}</p>}
-                    {wish.memo && <p className="mb-4 break-words whitespace-pre-wrap text-sm leading-relaxed text-[#4A443E]">{wish.memo}</p>}
-                    <div className="mt-4 flex flex-wrap gap-2 border-t border-[#DDD2C0] pt-4">
+                    {wish.area && <p className="mb-2 text-sm text-[#6E6455]">{wish.area}</p>}
+                    {wish.memo && <p className="mb-4 break-words whitespace-pre-wrap text-sm leading-relaxed text-[#3E382F]">{wish.memo}</p>}
+                    <div className="mt-4 flex flex-wrap gap-2 border-t border-[#D8CBB2] pt-4">
                       <button
                         type="button"
                         aria-pressed={wish.visited}
                         onClick={() => toggleVisited(wish)}
-                        className="min-h-10 rounded-xl border border-[#DDD2C0] px-3 py-2 text-sm text-[#4A443E] transition hover:bg-[#F1EBDD]"
+                        className="min-h-10 rounded-xl border border-[#D8CBB2] px-3 py-2 text-sm text-[#3E382F] transition hover:bg-[#F1EBDD]"
                       >
                         {wish.visited ? "行った！を取り消す" : "行った！"}
                       </button>

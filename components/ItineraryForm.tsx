@@ -47,7 +47,7 @@ export default function ItineraryForm({ tripId, tripStartDate, tripEndDate, init
     }
   }
 
-  const fieldClass = "mt-2 w-full min-w-0 rounded-xl border border-[#DDD2C0] bg-[#FFFDF7] px-4 py-3 text-[#4A443E] outline-none transition focus:border-[#9A8F80] focus:ring-2 focus:ring-[#DDD2C0]/60";
+  const fieldClass = "mt-2 w-full min-w-0 rounded-xl border border-[#D8CBB2] bg-[#FFFDF7] px-4 py-3 text-[#3E382F] outline-none transition focus:border-[#6E6455] focus:ring-2 focus:ring-[#D8CBB2]/60";
   const dateOptions = getTripDateOptions(tripStartDate, tripEndDate);
   if (date && !dateOptions.some((option) => option.date === date)) {
     dateOptions.push({ date, dayNumber: 0 });
@@ -77,11 +77,11 @@ export default function ItineraryForm({ tripId, tripStartDate, tripEndDate, init
         <input required maxLength={80} value={title} onChange={(event) => setTitle(event.target.value)} placeholder="例：お寺を見学" className={fieldClass} />
       </label>
       <label className="block min-w-0 text-sm font-medium">
-        場所 <span className="font-normal text-[#9A8F80]">（任意）</span>
+        場所 <span className="font-normal text-[#6E6455]">（任意）</span>
         <input maxLength={100} value={place} onChange={(event) => setPlace(event.target.value)} placeholder="例：清水寺" className={fieldClass} />
       </label>
       <label className="block min-w-0 text-sm font-medium">
-        メモ <span className="font-normal text-[#9A8F80]">（任意）</span>
+        メモ <span className="font-normal text-[#6E6455]">（任意）</span>
         <textarea maxLength={500} rows={3} value={memo} onChange={(event) => setMemo(event.target.value)} placeholder="持ち物や予約番号など" className={`${fieldClass} resize-y`} />
       </label>
       <label className="block min-w-0 text-sm font-medium">
@@ -91,11 +91,11 @@ export default function ItineraryForm({ tripId, tripStartDate, tripEndDate, init
         </select>
       </label>
       <div className="flex flex-wrap gap-3 pt-2">
-        <button type="submit" className="rounded-xl bg-[#4A443E] px-5 py-3 text-sm font-medium text-white transition hover:bg-[#655B52] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4A443E] focus-visible:ring-offset-2">
+        <button type="submit" className="rounded-xl bg-[#3E382F] px-5 py-3 text-sm font-medium text-white transition hover:bg-[#655B52] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#3E382F] focus-visible:ring-offset-2">
           {submitLabel}
         </button>
         {onCancel && (
-          <button type="button" onClick={onCancel} className="rounded-xl border border-[#DDD2C0] px-5 py-3 text-sm text-[#776D62] transition hover:bg-[#F6F1E7]">
+          <button type="button" onClick={onCancel} className="rounded-xl border border-[#D8CBB2] px-5 py-3 text-sm text-[#6E6455] transition hover:bg-[#F6F1E7]">
             キャンセル
           </button>
         )}
