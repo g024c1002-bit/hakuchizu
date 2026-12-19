@@ -166,10 +166,7 @@ export function addCandidate(candidate: Candidate): HakuchizuData {
 export function deleteCandidate(candidateId: string): HakuchizuData {
   const data = loadData();
   const candidate = data.candidates.find((item) => item.id === candidateId);
-  const matchedWishId = candidate?.wishId ?? data.wishes.find((wish) =>
-    wish.name.trim() === candidate?.title.trim()
-      && (!candidate?.place || wish.area.trim() === candidate.place.trim()),
-  )?.id;
+  const matchedWishId = candidate ? getWishIdForCandidate(candidate, data.wishes) : undefined;
   const trips = candidate && matchedWishId
     ? data.trips.map((trip) => trip.id !== candidate.tripId ? trip : {
       ...trip,
@@ -183,4 +180,33 @@ export function deleteCandidate(candidateId: string): HakuchizuData {
   };
   saveData(next);
   return next;
+}
+
+export function convertCandidateToItem(candidateId: string, item: ItineraryItem): HakuchizuData {
+  const data = loadData();
+  const candidate = data.candidates.find((entry) => entry.id === candidateId);
+  if (!candidate || candidate.tripId !== item.tripId) return data;
+
+  const wishId = getWishIdForCandidate(candidate, data.wishes);
+  const trips = wishId
+    ? data.trips.map((trip) => trip.id !== candidate.tripId ? trip : {
+      ...trip,
+      autoCandidateWishIds: [...new Set([...(trip.autoCandidateWishIds ?? []), wishId])],
+    })
+    : data.trips;
+  const next = {
+    ...data,
+    trips,
+    items: [...data.items, item],
+    candidates: data.candidates.filter((entry) => entry.id !== candidateId),
+  };
+  saveData(next);
+  return next;
+}
+
+function getWishIdForCandidate(candidate: Candidate, wishes: WishPlace[]) {
+  return candidate.wishId ?? wishes.find((wish) =>
+    wish.name.trim() === candidate.title.trim()
+      && (!candidate.place || wish.area.trim() === candidate.place.trim()),
+  )?.id;
 }

@@ -2,15 +2,91 @@
 
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
 import ItineraryForm from "@/components/ItineraryForm";
-import { formatTripDay } from "@/lib/trip-dates";
-import { addItem, deleteCandidate, deleteItem, deleteTrip, ensureAutoCandidatesForTrip, updateItem } from "@/lib/store";
+import { formatTripDay, getTripDateOptions } from "@/lib/trip-dates";
+import { addItem, convertCandidateToItem, deleteCandidate, deleteItem, deleteTrip, ensureAutoCandidatesForTrip, updateItem } from "@/lib/store";
 import type { Candidate, ItineraryItem, Trip } from "@/lib/types";
 
 function formatDate(date: string) {
   const [year, month, day] = date.split("-").map(Number);
   return `${year}年${month}月${day}日`;
+}
+
+type CandidateScheduleValues = Pick<ItineraryItem, "date" | "time" | "title" | "place" | "memo" | "category">;
+
+const ITINERARY_CATEGORIES: NonNullable<ItineraryItem["category"]>[] = ["移動", "観光", "食事", "宿泊", "その他"];
+const candidateFieldClass = "mt-2 w-full min-w-0 rounded-xl border border-[#D8CBB2] bg-[#FFFDF7] px-4 py-3 text-[#3E382F] outline-none transition focus:border-[#6E6455] focus:ring-2 focus:ring-[#D8CBB2]/60";
+
+function CandidateScheduleForm({
+  candidate,
+  tripStartDate,
+  tripEndDate,
+  onSubmit,
+  onCancel,
+}: {
+  candidate: Candidate;
+  tripStartDate: string;
+  tripEndDate: string;
+  onSubmit: (values: CandidateScheduleValues) => void;
+  onCancel: () => void;
+}) {
+  const dateOptions = getTripDateOptions(tripStartDate, tripEndDate);
+  const [date, setDate] = useState(dateOptions[0]?.date ?? tripStartDate);
+  const [time, setTime] = useState("");
+  const [title, setTitle] = useState(candidate.title);
+  const [place, setPlace] = useState(candidate.place ?? "");
+  const [memo, setMemo] = useState(candidate.memo ?? "");
+  const [category, setCategory] = useState<NonNullable<ItineraryItem["category"]>>(candidate.category ?? "観光");
+
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!date || !time || !title.trim()) return;
+    onSubmit({ date, time, title: title.trim(), place: place.trim() || undefined, memo: memo.trim() || undefined, category });
+  }
+
+  return (
+    <form onSubmit={handleSubmit} className="mt-4 w-full min-w-0 space-y-4 border-t border-[#D8CBB2] pt-4">
+      <div className="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2">
+        <label className="block min-w-0 text-sm font-medium">
+          日付
+          <select required value={date} onChange={(event) => setDate(event.target.value)} className={candidateFieldClass}>
+            {dateOptions.map((option) => <option key={option.date} value={option.date}>{formatTripDay(option.date, tripStartDate)}</option>)}
+          </select>
+        </label>
+        <label className="block min-w-0 text-sm font-medium">
+          時刻
+          <input required type="time" value={time} onChange={(event) => setTime(event.target.value)} className={candidateFieldClass} />
+        </label>
+      </div>
+      <label className="block min-w-0 text-sm font-medium">
+        タイトル
+        <input required maxLength={80} value={title} onChange={(event) => setTitle(event.target.value)} className={candidateFieldClass} />
+      </label>
+      <label className="block min-w-0 text-sm font-medium">
+        場所
+        <input maxLength={100} value={place} onChange={(event) => setPlace(event.target.value)} className={candidateFieldClass} />
+      </label>
+      <label className="block min-w-0 text-sm font-medium">
+        メモ
+        <textarea maxLength={500} rows={3} value={memo} onChange={(event) => setMemo(event.target.value)} className={`${candidateFieldClass} resize-y`} />
+      </label>
+      <label className="block min-w-0 text-sm font-medium">
+        カテゴリ
+        <select value={category} onChange={(event) => setCategory(event.target.value as NonNullable<ItineraryItem["category"]>)} className={candidateFieldClass}>
+          {ITINERARY_CATEGORIES.map((value) => <option key={value} value={value}>{value}</option>)}
+        </select>
+      </label>
+      <div className="flex flex-wrap gap-2">
+        <button type="submit" className="min-h-10 rounded-xl bg-[#3E382F] px-5 py-2.5 text-sm font-medium text-white transition hover:bg-[#655B52] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#647F8C]">
+          旅程に入れる
+        </button>
+        <button type="button" onClick={onCancel} className="min-h-10 rounded-xl border border-[#D8CBB2] px-5 py-2.5 text-sm text-[#6E6455] transition hover:bg-[#F3EEE5] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#647F8C]">
+          キャンセル
+        </button>
+      </div>
+    </form>
+  );
 }
 
 export default function TripDetailPage() {
@@ -21,6 +97,7 @@ export default function TripDetailPage() {
   const [candidates, setCandidates] = useState<Candidate[]>([]);
   const [isLoaded, setIsLoaded] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [convertingCandidateId, setConvertingCandidateId] = useState<string | null>(null);
 
   function refreshData() {
     const data = ensureAutoCandidatesForTrip(id);
@@ -61,6 +138,22 @@ export default function TripDetailPage() {
   function handleDeleteCandidate(candidate: Candidate) {
     if (!window.confirm(`「${candidate.title}」を候補から削除しますか？`)) return;
     deleteCandidate(candidate.id);
+    if (convertingCandidateId === candidate.id) setConvertingCandidateId(null);
+    refreshData();
+  }
+
+  function handleConvertCandidate(candidate: Candidate, values: CandidateScheduleValues) {
+    convertCandidateToItem(candidate.id, {
+      id: crypto.randomUUID(),
+      tripId: candidate.tripId,
+      date: values.date,
+      time: values.time,
+      title: values.title,
+      place: values.place,
+      memo: values.memo,
+      category: values.category,
+    });
+    setConvertingCandidateId(null);
     refreshData();
   }
 
@@ -147,22 +240,43 @@ export default function TripDetailPage() {
         ) : (
           <ul className="space-y-3">
             {candidates.map((candidate) => (
-              <li key={candidate.id} className="flex min-w-0 flex-wrap items-start justify-between gap-4 rounded-2xl border border-[#D8CBB2] bg-[#FFFDF7] p-5 shadow-[0_3px_10px_rgba(62,56,47,0.05)] sm:p-6">
-                <div className="min-w-0 flex-1">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <h3 className="break-words text-lg font-medium text-[#3E382F]">{candidate.title}</h3>
-                    {candidate.category && <span className="rounded-full bg-[#F3EEE5] px-2.5 py-1 text-xs text-[#6E6455]">{candidate.category}</span>}
+              <li key={candidate.id} className="min-w-0 rounded-2xl border border-[#D8CBB2] bg-[#FFFDF7] p-5 shadow-[0_3px_10px_rgba(62,56,47,0.05)] sm:p-6">
+                <div className="flex w-full min-w-0 flex-wrap items-start justify-between gap-4">
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h3 className="break-words text-lg font-medium text-[#3E382F]">{candidate.title}</h3>
+                      {candidate.category && <span className="rounded-full bg-[#F3EEE5] px-2.5 py-1 text-xs text-[#6E6455]">{candidate.category}</span>}
+                    </div>
+                    {candidate.place && <p className="mt-1 break-words text-sm text-[#6E6455]">{candidate.place}</p>}
+                    {candidate.memo && <p className="mt-3 break-words whitespace-pre-wrap text-sm leading-7 text-[#6E6455]">{candidate.memo}</p>}
                   </div>
-                  {candidate.place && <p className="mt-1 break-words text-sm text-[#6E6455]">{candidate.place}</p>}
-                  {candidate.memo && <p className="mt-3 break-words whitespace-pre-wrap text-sm leading-7 text-[#6E6455]">{candidate.memo}</p>}
+                  <div className="flex shrink-0 flex-wrap gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setConvertingCandidateId((current) => current === candidate.id ? null : candidate.id)}
+                      aria-expanded={convertingCandidateId === candidate.id}
+                      className="min-h-10 rounded-xl bg-[#81907A] px-4 py-2 text-sm text-white transition hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#647F8C]"
+                    >
+                      予定に入れる
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleDeleteCandidate(candidate)}
+                      className="min-h-10 rounded-xl border border-[#D8CBB2] px-4 py-2 text-sm text-[#A85D4E] transition hover:bg-[#FBF1ED] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#647F8C]"
+                    >
+                      削除
+                    </button>
+                  </div>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => handleDeleteCandidate(candidate)}
-                  className="min-h-10 rounded-xl border border-[#D8CBB2] px-4 py-2 text-sm text-[#A85D4E] transition hover:bg-[#FBF1ED] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#647F8C]"
-                >
-                  削除
-                </button>
+                {convertingCandidateId === candidate.id && (
+                  <CandidateScheduleForm
+                    candidate={candidate}
+                    tripStartDate={trip.startDate}
+                    tripEndDate={trip.endDate}
+                    onSubmit={(values) => handleConvertCandidate(candidate, values)}
+                    onCancel={() => setConvertingCandidateId(null)}
+                  />
+                )}
               </li>
             ))}
           </ul>
