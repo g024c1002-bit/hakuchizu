@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { loadData } from "@/lib/store";
-import type { Trip } from "@/lib/types";
+import type { ItineraryItem, Trip } from "@/lib/types";
 
 const WEEKDAYS = ["日", "月", "火", "水", "木", "金", "土"];
 
@@ -60,8 +60,17 @@ function getTripsForDate(trips: Trip[], date: string) {
     .sort((left, right) => left.startDate.localeCompare(right.startDate) || left.title.localeCompare(right.title, "ja"));
 }
 
+function getTripDayNumber(date: string, startDate: string) {
+  const [year, month, day] = date.split("-").map(Number);
+  const [startYear, startMonth, startDay] = startDate.split("-").map(Number);
+  const dateNumber = Date.UTC(year, month - 1, day);
+  const startNumber = Date.UTC(startYear, startMonth - 1, startDay);
+  return Math.floor((dateNumber - startNumber) / 86_400_000) + 1;
+}
+
 export default function CalendarPage() {
   const [trips, setTrips] = useState<Trip[]>([]);
+  const [items, setItems] = useState<ItineraryItem[]>([]);
   const [month, setMonth] = useState<Month | null>(null);
   const [today, setToday] = useState("");
   const [selectedDate, setSelectedDate] = useState("");
@@ -70,7 +79,9 @@ export default function CalendarPage() {
     const now = new Date();
     const currentMonth = { year: now.getFullYear(), month: now.getMonth() };
     const todayString = getTodayString(now);
-    setTrips(loadData().trips.filter((trip) => isCalendarDate(trip.startDate) && isCalendarDate(trip.endDate) && trip.startDate <= trip.endDate));
+    const data = loadData();
+    setTrips(data.trips.filter((trip) => isCalendarDate(trip.startDate) && isCalendarDate(trip.endDate) && trip.startDate <= trip.endDate));
+    setItems(data.items);
     setMonth(currentMonth);
     setToday(todayString);
     setSelectedDate(todayString);
@@ -148,7 +159,7 @@ export default function CalendarPage() {
                     className={`relative flex h-[76px] min-w-0 flex-col border-b border-r border-[#D8CBB2] p-1 text-left transition last:border-r-0 hover:bg-[#F3EEE5] focus-visible:z-20 focus-visible:outline-2 focus-visible:outline-[#647F8C] sm:h-24 sm:p-2 ${isSelected ? "bg-[#F3EEE5]" : "bg-[#FFFDF7]"} ${inMonth ? "" : "text-[#6E6455]/55"}`}
                   >
                     <span className="flex h-4 w-full items-center justify-between text-[10px] leading-none sm:text-xs">
-                      <span className={`inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full ${isToday ? "bg-[#3E382F] text-white" : inMonth ? "text-[#3E382F]" : "text-[#6E6455]/55"}`}>
+                      <span className={`inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full ${isToday ? "bg-[#D8CBB2] text-[#3E382F]" : inMonth ? "text-[#3E382F]" : "text-[#6E6455]/55"}`}>
                         {Number(date.slice(8))}
                       </span>
                       {dayTrips.length > 2 && <span className="text-[9px] font-medium text-[#6E6455] sm:text-[10px]">+{dayTrips.length - 2}</span>}
@@ -185,20 +196,56 @@ export default function CalendarPage() {
       {selectedTrips.length > 0 && (
         <section aria-live="polite" aria-label={`${formatDayLabel(selectedDate)}の旅`} className="mt-6 space-y-3">
           <h2 className="text-lg font-medium text-[#3E382F]">{formatDayLabel(selectedDate)}の旅</h2>
-          {selectedTrips.map((trip) => (
-            <Link
-              key={trip.id}
-              href={`/trips/${trip.id}`}
-              className="flex min-w-0 items-center gap-4 rounded-2xl border border-[#D8CBB2] bg-[#FFFDF7] p-4 shadow-[0_3px_12px_rgba(62,56,47,0.05)] transition hover:-translate-y-0.5 hover:shadow-[0_7px_18px_rgba(62,56,47,0.09)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#647F8C]"
-            >
-              <span aria-hidden="true" className="h-10 w-1.5 shrink-0 rounded-full" style={{ backgroundColor: trip.accentColor }} />
-              <span className="min-w-0">
-                <span className="block truncate text-sm text-[#6E6455]">{trip.destination}</span>
-                <span className="block break-words font-medium text-[#3E382F]">{trip.title}</span>
-              </span>
-              <span aria-hidden="true" className="ml-auto shrink-0 text-[#6E6455]">›</span>
-            </Link>
-          ))}
+          {selectedTrips.map((trip) => {
+            const dayItems = items
+              .filter((item) => item.tripId === trip.id && item.date === selectedDate)
+              .sort((left, right) => left.time.localeCompare(right.time));
+
+            return (
+              <article key={trip.id} className="rounded-2xl border border-[#D8CBB2] bg-[#FFFDF7] p-4 shadow-[0_3px_12px_rgba(62,56,47,0.05)]">
+                <Link
+                  href={`/trips/${trip.id}`}
+                  className="flex min-w-0 items-center gap-4 rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#647F8C]"
+                >
+                  <span aria-hidden="true" className="h-10 w-1.5 shrink-0 rounded-full" style={{ backgroundColor: trip.accentColor }} />
+                  <span className="min-w-0 flex-1">
+                    <span className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-1">
+                      <span className="truncate text-sm text-[#6E6455]">{trip.destination}</span>
+                      <span className="rounded-full bg-[#F3EEE5] px-2 py-0.5 text-[11px] text-[#6E6455]">
+                        {getTripDayNumber(selectedDate, trip.startDate)}日目
+                      </span>
+                    </span>
+                    <span className="block break-words font-medium text-[#3E382F]">{trip.title}</span>
+                    <span className="mt-2 inline-flex min-h-9 items-center rounded-full border border-[#D8CBB2] px-3 text-xs text-[#3E382F] transition hover:bg-[#F3EEE5]">
+                      旅程を見る
+                    </span>
+                  </span>
+                  <span aria-hidden="true" className="shrink-0 text-[#6E6455]">›</span>
+                </Link>
+                {dayItems.length === 0 ? (
+                  <p className="mt-4 rounded-xl border border-dashed border-[#D8CBB2] px-4 py-4 text-sm text-[#6E6455]">
+                    予定はまだありません
+                  </p>
+                ) : (
+                  <ol className="mt-4 space-y-2">
+                    {dayItems.map((item) => (
+                      <li key={item.id}>
+                        <Link
+                          href={`/trips/${trip.id}`}
+                          className="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1 rounded-xl border border-[#D8CBB2] bg-[#FFFDF7] px-4 py-3 transition hover:bg-[#F3EEE5] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#647F8C]"
+                        >
+                          <time className="shrink-0 text-sm font-medium text-[#6E6455]">{item.time}</time>
+                          <span className="min-w-0 break-words font-medium text-[#3E382F]">{item.title}</span>
+                          {item.place && <span className="min-w-0 break-words text-sm text-[#6E6455]">{item.place}</span>}
+                          {item.category && <span className="rounded-full bg-[#F3EEE5] px-2.5 py-0.5 text-xs text-[#6E6455]">{item.category}</span>}
+                        </Link>
+                      </li>
+                    ))}
+                  </ol>
+                )}
+              </article>
+            );
+          })}
         </section>
       )}
     </main>
