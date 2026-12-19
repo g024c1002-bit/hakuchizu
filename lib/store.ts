@@ -1,8 +1,8 @@
-import type { HakuchizuData, ItineraryItem, Trip, WishPlace } from "./types";
+import type { Candidate, HakuchizuData, ItineraryItem, Trip, WishPlace } from "./types";
 
 export const STORAGE_KEY = "hakuchizu:v1";
 
-const EMPTY_DATA: HakuchizuData = { trips: [], items: [], wishes: [] };
+const EMPTY_DATA: HakuchizuData = { trips: [], items: [], wishes: [], candidates: [] };
 
 export function loadData(): HakuchizuData {
   if (typeof window === "undefined") return EMPTY_DATA;
@@ -18,6 +18,7 @@ export function loadData(): HakuchizuData {
       trips: Array.isArray(data.trips) ? data.trips : [],
       items: Array.isArray(data.items) ? data.items : [],
       wishes: Array.isArray(data.wishes) ? data.wishes : [],
+      candidates: Array.isArray(data.candidates) ? data.candidates : [],
     };
   } catch {
     return EMPTY_DATA;
@@ -66,6 +67,7 @@ export function deleteTrip(tripId: string): HakuchizuData {
     ...data,
     trips: data.trips.filter((trip) => trip.id !== tripId),
     items: data.items.filter((item) => item.tripId !== tripId),
+    candidates: data.candidates.filter((candidate) => candidate.tripId !== tripId),
   };
   saveData(next);
   return next;
@@ -91,6 +93,20 @@ export function updateWish(wish: WishPlace): HakuchizuData {
 export function deleteWish(wishId: string): HakuchizuData {
   const data = loadData();
   const next = { ...data, wishes: data.wishes.filter((wish) => wish.id !== wishId) };
+  saveData(next);
+  return next;
+}
+
+export function addCandidate(candidate: Candidate): HakuchizuData {
+  const data = loadData();
+  const next = { ...data, candidates: [...data.candidates, candidate] };
+  saveData(next);
+  return next;
+}
+
+export function deleteCandidate(candidateId: string): HakuchizuData {
+  const data = loadData();
+  const next = { ...data, candidates: data.candidates.filter((candidate) => candidate.id !== candidateId) };
   saveData(next);
   return next;
 }

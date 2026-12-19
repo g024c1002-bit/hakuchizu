@@ -1,8 +1,10 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
-import { addWish, deleteWish, loadData, updateWish } from "@/lib/store";
-import type { WishCategory, WishPlace } from "@/lib/types";
+import Link from "next/link";
+import { addCandidate, addItem, addWish, deleteWish, loadData, updateWish } from "@/lib/store";
+import { getTripDateOptions, formatTripDay } from "@/lib/trip-dates";
+import type { ItineraryCategory, Trip, WishCategory, WishPlace } from "@/lib/types";
 
 const CATEGORIES: WishCategory[] = ["観光", "食事", "カフェ", "宿泊", "その他"];
 const CATEGORY_COLORS: Record<WishCategory, string> = {
@@ -14,6 +16,106 @@ const CATEGORY_COLORS: Record<WishCategory, string> = {
 };
 const inputClass = "mt-2 w-full min-w-0 rounded-xl border border-[#D8CBB2] bg-[#FFFDF7] px-4 py-3 text-[#3E382F] outline-none transition placeholder:text-[#8B8173] focus:border-[#6E6455] focus:ring-2 focus:ring-[#D8CBB2]/60";
 type WishValues = Pick<WishPlace, "name" | "area" | "category" | "memo">;
+type WishPlan = { tripId: string; mode: "candidate" | "date"; date: string; time: string };
+
+const WISH_TO_ITINERARY_CATEGORY: Record<WishCategory, ItineraryCategory> = {
+  観光: "観光",
+  食事: "食事",
+  カフェ: "食事",
+  宿泊: "宿泊",
+  その他: "その他",
+};
+
+function AddWishToTripForm({
+  wish,
+  trips,
+  onSubmit,
+  onCancel,
+}: {
+  wish: WishPlace;
+  trips: Trip[];
+  onSubmit: (plan: WishPlan) => void;
+  onCancel: () => void;
+}) {
+  const [tripId, setTripId] = useState(trips[0]?.id ?? "");
+  const [mode, setMode] = useState<WishPlan["mode"]>("candidate");
+  const [date, setDate] = useState(trips[0]?.startDate ?? "");
+  const [time, setTime] = useState("");
+  const trip = trips.find((item) => item.id === tripId);
+  const dateOptions = trip ? getTripDateOptions(trip.startDate, trip.endDate) : [];
+
+  function handleTripChange(nextTripId: string) {
+    const nextTrip = trips.find((item) => item.id === nextTripId);
+    setTripId(nextTripId);
+    setDate(nextTrip?.startDate ?? "");
+  }
+
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!tripId || (mode === "date" && (!date || !time))) return;
+    onSubmit({ tripId, mode, date, time });
+  }
+
+  if (trips.length === 0) {
+    return (
+      <div className="mt-4 rounded-xl border border-dashed border-[#D8CBB2] p-4">
+        <p className="text-sm text-[#6E6455]">先に旅をつくってね</p>
+        <div className="mt-3 flex flex-wrap items-center gap-3">
+          <Link href="/trips/new" className="inline-flex min-h-10 items-center rounded-full bg-[#3E382F] px-4 text-sm text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#647F8C]">
+            新しい旅をつくる
+          </Link>
+          <button type="button" onClick={onCancel} className="min-h-10 rounded-full px-4 text-sm text-[#6E6455] hover:bg-[#F3EEE5]">
+            閉じる
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <form onSubmit={handleSubmit} className="mt-4 space-y-4 border-t border-[#D8CBB2] pt-4">
+      <label className="block min-w-0 text-sm font-medium">
+        入れる旅
+        <select required value={tripId} onChange={(event) => handleTripChange(event.target.value)} className={inputClass}>
+          {trips.map((item) => <option key={item.id} value={item.id}>{item.title}</option>)}
+        </select>
+      </label>
+      <fieldset className="space-y-2">
+        <legend className="text-sm font-medium">いつ入れる？</legend>
+        <label className="flex min-h-10 items-center gap-2 text-sm text-[#3E382F]">
+          <input type="radio" name={`wish-plan-${wish.id}`} value="candidate" checked={mode === "candidate"} onChange={() => setMode("candidate")} />
+          候補として置く
+        </label>
+        <label className="flex min-h-10 items-center gap-2 text-sm text-[#3E382F]">
+          <input type="radio" name={`wish-plan-${wish.id}`} value="date" checked={mode === "date"} onChange={() => setMode("date")} />
+          日を決める
+        </label>
+      </fieldset>
+      {mode === "date" && (
+        <div className="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2">
+          <label className="block min-w-0 text-sm font-medium">
+            日付
+            <select required value={date} onChange={(event) => setDate(event.target.value)} className={inputClass}>
+              {dateOptions.map((option) => <option key={option.date} value={option.date}>{formatTripDay(option.date, trip?.startDate ?? "")}</option>)}
+            </select>
+          </label>
+          <label className="block min-w-0 text-sm font-medium">
+            時刻
+            <input required type="time" value={time} onChange={(event) => setTime(event.target.value)} className={inputClass} />
+          </label>
+        </div>
+      )}
+      <div className="flex flex-wrap gap-2">
+        <button type="submit" className="min-h-10 rounded-full bg-[#3E382F] px-5 text-sm font-medium text-white transition hover:bg-[#655B52] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#647F8C]">
+          入れる
+        </button>
+        <button type="button" onClick={onCancel} className="min-h-10 rounded-full border border-[#D8CBB2] px-5 text-sm text-[#6E6455] transition hover:bg-[#F3EEE5] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#647F8C]">
+          キャンセル
+        </button>
+      </div>
+    </form>
+  );
+}
 
 function WishForm({
   initial,
@@ -77,13 +179,18 @@ function WishForm({
 
 export default function WishlistPage() {
   const [wishes, setWishes] = useState<WishPlace[]>([]);
+  const [trips, setTrips] = useState<Trip[]>([]);
   const [filter, setFilter] = useState("all");
   const [formOpen, setFormOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [planningWishId, setPlanningWishId] = useState<string | null>(null);
+  const [addedWishes, setAddedWishes] = useState<Record<string, { tripId: string; tripTitle: string }>>({});
   const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
-    setWishes(loadData().wishes);
+    const data = loadData();
+    setWishes(data.wishes);
+    setTrips(data.trips);
     setLoaded(true);
   }, []);
 
@@ -121,6 +228,38 @@ export default function WishlistPage() {
     if (editingId === wish.id) setEditingId(null);
   }
 
+  function addWishToTrip(wish: WishPlace, plan: WishPlan) {
+    const trip = trips.find((item) => item.id === plan.tripId);
+    if (!trip) return;
+
+    if (plan.mode === "candidate") {
+      addCandidate({
+        id: crypto.randomUUID(),
+        tripId: trip.id,
+        wishId: wish.id,
+        title: wish.name,
+        place: wish.area || undefined,
+        memo: wish.memo,
+        category: WISH_TO_ITINERARY_CATEGORY[wish.category],
+        createdAt: new Date().toISOString(),
+      });
+    } else {
+      addItem({
+        id: crypto.randomUUID(),
+        tripId: trip.id,
+        date: plan.date,
+        time: plan.time,
+        title: wish.name,
+        place: wish.area || undefined,
+        memo: wish.memo,
+        category: WISH_TO_ITINERARY_CATEGORY[wish.category],
+      });
+    }
+
+    setAddedWishes((current) => ({ ...current, [wish.id]: { tripId: trip.id, tripTitle: trip.title } }));
+    setPlanningWishId(null);
+  }
+
   const filters = [
     { key: "all", label: "全部" },
     ...areas.map((area) => ({ key: `area:${area}`, label: area })),
@@ -132,8 +271,8 @@ export default function WishlistPage() {
       <div className="mb-8 flex flex-wrap items-end justify-between gap-4 sm:mb-10">
         <div>
           <p className="mb-2 text-sm tracking-[0.16em] text-[#6E6455]">WISH LIST</p>
-          <h1 className="text-3xl font-medium tracking-wide sm:text-4xl">行きたいとこ</h1>
-          <p className="mt-3 text-sm text-[#6E6455] sm:text-base">いつか行きたい場所を、ためておこう。</p>
+          <h1 className="text-3xl font-medium tracking-wide sm:text-4xl">気になる場所</h1>
+          <p className="mt-3 text-sm text-[#6E6455] sm:text-base">気になる場所を、ためておこう。</p>
         </div>
         <button
           type="button"
@@ -167,7 +306,7 @@ export default function WishlistPage() {
 
       {!loaded ? null : wishes.length === 0 ? (
         <div className="flex min-h-52 flex-col items-center justify-center rounded-2xl border border-dashed border-[#D8CBB2] bg-[#FFFDF7]/70 px-6 text-center">
-          <p className="text-lg text-[#6E6455]">まだ行きたいとこがありません</p>
+          <p className="text-lg text-[#6E6455]">まだ気になる場所がありません</p>
           <p className="mt-2 text-sm text-[#6E6455]">気になる場所を追加して、リストにためておきましょう。</p>
         </div>
       ) : visibleWishes.length === 0 ? (
@@ -210,13 +349,37 @@ export default function WishlistPage() {
                       >
                         {wish.visited ? "行った！を取り消す" : "行った！"}
                       </button>
-                      <button type="button" onClick={() => { setEditingId(wish.id); setFormOpen(false); }} className="min-h-10 rounded-xl px-3 py-2 text-sm text-[#647F8C] transition hover:bg-[#F1EBDD]">
+                      <button type="button" onClick={() => { setEditingId(wish.id); setFormOpen(false); setPlanningWishId(null); }} className="min-h-10 rounded-xl px-3 py-2 text-sm text-[#647F8C] transition hover:bg-[#F1EBDD]">
                         編集
                       </button>
                       <button type="button" onClick={() => removeWish(wish)} className="min-h-10 rounded-xl px-3 py-2 text-sm text-[#A85D4E] transition hover:bg-[#F1EBDD]">
                         削除
                       </button>
+                      <button
+                        type="button"
+                        onClick={() => setPlanningWishId((current) => current === wish.id ? null : wish.id)}
+                        aria-expanded={planningWishId === wish.id}
+                        className="min-h-10 rounded-xl bg-[#81907A] px-4 py-2 text-sm text-white transition hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#647F8C]"
+                      >
+                        予定に入れる
+                      </button>
                     </div>
+                    {planningWishId === wish.id && (
+                      <AddWishToTripForm
+                        wish={wish}
+                        trips={trips}
+                        onSubmit={(plan) => addWishToTrip(wish, plan)}
+                        onCancel={() => setPlanningWishId(null)}
+                      />
+                    )}
+                    {addedWishes[wish.id] && (
+                      <p role="status" className="mt-3 rounded-xl bg-[#F3EEE5] px-4 py-3 text-sm text-[#3E382F]">
+                        {addedWishes[wish.id].tripTitle}の旅程に入れたよ。{" "}
+                        <Link href={`/trips/${addedWishes[wish.id].tripId}`} className="font-medium text-[#647F8C] underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#647F8C]">
+                          旅程を見る
+                        </Link>
+                      </p>
+                    )}
                   </>
                 )}
               </article>

@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 
 const tabs = [
   { href: "/", label: "旅のしおり" },
-  { href: "/wishlist", label: "行きたいとこ" },
+  { href: "/wishlist", label: "気になる場所" },
   { href: "/calendar", label: "カレンダー" },
 ];
 

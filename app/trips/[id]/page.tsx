@@ -5,8 +5,8 @@ import { useParams, useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import ItineraryForm from "@/components/ItineraryForm";
 import { formatTripDay } from "@/lib/trip-dates";
-import { addItem, deleteItem, deleteTrip, loadData, updateItem } from "@/lib/store";
-import type { ItineraryItem, Trip } from "@/lib/types";
+import { addItem, deleteCandidate, deleteItem, deleteTrip, loadData, updateItem } from "@/lib/store";
+import type { Candidate, ItineraryItem, Trip } from "@/lib/types";
 
 function formatDate(date: string) {
   const [year, month, day] = date.split("-").map(Number);
@@ -18,6 +18,7 @@ export default function TripDetailPage() {
   const router = useRouter();
   const [trip, setTrip] = useState<Trip | null>(null);
   const [items, setItems] = useState<ItineraryItem[]>([]);
+  const [candidates, setCandidates] = useState<Candidate[]>([]);
   const [isLoaded, setIsLoaded] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
 
@@ -25,6 +26,7 @@ export default function TripDetailPage() {
     const data = loadData();
     setTrip(data.trips.find((entry) => entry.id === id) ?? null);
     setItems(data.items.filter((item) => item.tripId === id));
+    setCandidates(data.candidates.filter((candidate) => candidate.tripId === id));
   }
 
   useEffect(() => {
@@ -53,6 +55,12 @@ export default function TripDetailPage() {
   function handleDeleteItem(item: ItineraryItem) {
     if (!window.confirm(`「${item.title}」を削除しますか？`)) return;
     deleteItem(item.id);
+    refreshData();
+  }
+
+  function handleDeleteCandidate(candidate: Candidate) {
+    if (!window.confirm(`「${candidate.title}」を候補から削除しますか？`)) return;
+    deleteCandidate(candidate.id);
     refreshData();
   }
 
@@ -129,6 +137,35 @@ export default function TripDetailPage() {
               </li>
             ))}
           </ol>
+        )}
+      </section>
+
+      <section className="mt-8">
+        <h2 className="mb-4 text-xl font-medium">候補</h2>
+        {candidates.length === 0 ? (
+          <p className="rounded-2xl border border-dashed border-[#D8CBB2] bg-[#FFFDF7]/70 px-5 py-5 text-sm text-[#6E6455]">候補はまだありません。</p>
+        ) : (
+          <ul className="space-y-3">
+            {candidates.map((candidate) => (
+              <li key={candidate.id} className="flex min-w-0 flex-wrap items-start justify-between gap-4 rounded-2xl border border-[#D8CBB2] bg-[#FFFDF7] p-5 shadow-[0_3px_10px_rgba(62,56,47,0.05)] sm:p-6">
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h3 className="break-words text-lg font-medium text-[#3E382F]">{candidate.title}</h3>
+                    {candidate.category && <span className="rounded-full bg-[#F3EEE5] px-2.5 py-1 text-xs text-[#6E6455]">{candidate.category}</span>}
+                  </div>
+                  {candidate.place && <p className="mt-1 break-words text-sm text-[#6E6455]">{candidate.place}</p>}
+                  {candidate.memo && <p className="mt-3 break-words whitespace-pre-wrap text-sm leading-7 text-[#6E6455]">{candidate.memo}</p>}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => handleDeleteCandidate(candidate)}
+                  className="min-h-10 rounded-xl border border-[#D8CBB2] px-4 py-2 text-sm text-[#A85D4E] transition hover:bg-[#FBF1ED] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#647F8C]"
+                >
+                  削除
+                </button>
+              </li>
+            ))}
+          </ul>
         )}
       </section>
 
