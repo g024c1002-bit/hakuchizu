@@ -188,9 +188,14 @@ export default function TripDetailPage() {
             <h1 className="text-3xl font-medium leading-relaxed">{trip.title}</h1>
             <p className="mt-3 text-sm text-[#6E6455]">{formatDate(trip.startDate)} 〜 {formatDate(trip.endDate)}</p>
           </div>
-          <Link href={`/trips/${trip.id}/bookmark`} className="shrink-0 rounded-xl px-5 py-3 text-sm font-medium text-white transition hover:brightness-95" style={{ backgroundColor: trip.accentColor }}>
+          <div className="flex flex-wrap gap-2">
+            <Link href={`/trips/${trip.id}/edit`} className="shrink-0 rounded-xl border border-[#D8CBB2] px-5 py-3 text-sm font-medium text-[#3E382F] transition hover:bg-[#F3EEE5]">
+              旅を編集
+            </Link>
+            <Link href={`/trips/${trip.id}/bookmark`} className="shrink-0 rounded-xl px-5 py-3 text-sm font-medium text-white transition hover:brightness-95" style={{ backgroundColor: trip.accentColor }}>
             しおりを見る
-          </Link>
+            </Link>
+          </div>
         </div>
       </section>
 

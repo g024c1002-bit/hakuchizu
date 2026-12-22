@@ -54,6 +54,25 @@ export function addTrip(trip: Trip): HakuchizuData {
   return next;
 }
 
+export function updateTrip(trip: Trip): HakuchizuData {
+  const data = loadData();
+  const current = data.trips.find((item) => item.id === trip.id);
+  if (!current) return data;
+
+  const updatedTrip: Trip = {
+    ...trip,
+    id: current.id,
+    createdAt: current.createdAt,
+    autoCandidateWishIds: current.autoCandidateWishIds ?? [],
+  };
+  const next = {
+    ...data,
+    trips: data.trips.map((item) => item.id === current.id ? updatedTrip : item),
+  };
+  saveData(next);
+  return trip.destination === current.destination ? next : ensureAutoCandidatesForTrip(trip.id);
+}
+
 function isWishAlreadyIncluded(data: HakuchizuData, tripId: string, wish: WishPlace) {
   const wishName = wish.name.trim();
   const candidateExists = data.candidates.some((candidate) =>
